@@ -1,11 +1,11 @@
 import React from 'react';
-import { Printer } from 'lucide-react';
+import { Printer, Download } from 'lucide-react';
 
 export default function ResumeSection({ profile, education, experience, skillCategories }) {
   if (!profile) return null;
 
   const handlePrint = () => {
-    window.print();
+    window.open('/assets/sabyasachidasbiswas.pdf', '_blank');
   };
 
   return (
@@ -21,10 +21,18 @@ export default function ResumeSection({ profile, education, experience, skillCat
             Academic qualifications, research positions, technical skills, and software engineering deliverables.
           </p>
 
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', marginTop: '16px' }}>
+          <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', marginTop: '16px', flexWrap: 'wrap' }}>
             <button onClick={handlePrint} className="btn-primary">
-              <Printer size={17} /> Print / Save PDF Resume
+              <Printer size={17} /> View PDF Resume
             </button>
+            <a
+              href="/assets/sabyasachidasbiswas.pdf"
+              download="SabyasachiDasBiswas_Resume.pdf"
+              className="btn-secondary"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', textDecoration: 'none' }}
+            >
+              <Download size={17} /> Download Resume
+            </a>
           </div>
         </div>
 

@@ -121,7 +121,7 @@ export default function Hero({ profile, onOpenTerminal }) {
                   </h3>
                 </div>
                 <div className="pill-tag-primary" style={{ fontSize: '0.78rem' }}>
-                  2026 CS Grad
+                  2027 CS Grad
                 </div>
               </div>
 
