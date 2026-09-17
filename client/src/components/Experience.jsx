@@ -1,7 +1,9 @@
-import React from 'react';
-import { Calendar, MapPin, ExternalLink, Github, CheckCircle } from 'lucide-react';
+import React, { useState } from 'react';
+import { Calendar, MapPin, ExternalLink, Github, CheckCircle, Award, X } from 'lucide-react';
 
 export default function Experience({ experience }) {
+  const [activeCert, setActiveCert] = useState(null);
+
   if (!experience || experience.length === 0) return null;
 
   return (
@@ -98,9 +100,19 @@ export default function Experience({ experience }) {
                   ))}
                 </ul>
 
-                {/* Repository Link */}
-                {exp.github && (
-                  <div style={{ borderTop: '1px solid #f0f5ff', paddingTop: '16px', display: 'flex', justifyContent: 'flex-end' }}>
+                {/* Repository & Certificate Links */}
+                <div style={{ borderTop: '1px solid #f0f5ff', paddingTop: '16px', display: 'flex', justifyContent: 'flex-end', gap: '10px', flexWrap: 'wrap' }}>
+                  {exp.certificate && (
+                    <button
+                      onClick={() => setActiveCert(exp)}
+                      className="btn-primary"
+                      style={{ padding: '8px 16px', fontSize: '0.85rem' }}
+                    >
+                      <Award size={15} /> View Internship Certificate
+                    </button>
+                  )}
+
+                  {exp.github && (
                     <a
                       href={exp.github}
                       target="_blank"
@@ -108,10 +120,10 @@ export default function Experience({ experience }) {
                       className="btn-secondary"
                       style={{ padding: '8px 16px', fontSize: '0.85rem' }}
                     >
-                      <Github size={15} /> Internship Code Repository <ExternalLink size={14} />
+                      <Github size={15} /> Code Repository <ExternalLink size={14} />
                     </a>
-                  </div>
-                )}
+                  )}
+                </div>
 
               </div>
             </div>
@@ -119,6 +131,61 @@ export default function Experience({ experience }) {
         </div>
 
       </div>
+
+      {/* Certificate Lightbox Modal */}
+      {activeCert && (
+        <div className="modal-overlay" onClick={() => setActiveCert(null)}>
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              position: 'relative',
+              maxWidth: '800px',
+              width: '90%',
+              background: '#ffffff',
+              borderRadius: 'var(--radius-lg)',
+              padding: '24px',
+              boxShadow: '0 24px 60px rgba(0,0,0,0.3)'
+            }}
+          >
+            <button
+              onClick={() => setActiveCert(null)}
+              style={{
+                position: 'absolute',
+                top: '16px',
+                right: '16px',
+                background: '#f0f5ff',
+                border: 'none',
+                borderRadius: '50%',
+                width: '36px',
+                height: '36px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer'
+              }}
+            >
+              <X size={20} />
+            </button>
+
+            <h3 style={{ fontSize: '1.2rem', fontWeight: '800', color: 'var(--text-heading)', marginBottom: '14px' }}>
+              {activeCert.organization} — {activeCert.role} Certificate
+            </h3>
+
+            <img
+              src={activeCert.certificate}
+              alt="Internship Certificate"
+              style={{
+                width: '100%',
+                maxHeight: '75vh',
+                objectFit: 'contain',
+                borderRadius: 'var(--radius-sm)',
+                border: '1px solid #e2eaf4'
+              }}
+            />
+          </div>
+        </div>
+      )}
+
     </section>
   );
 }
