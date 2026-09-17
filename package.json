@@ -6,6 +6,7 @@
     "start": "node server/index.js",
     "server": "cd server && npm start",
     "client": "cd client && npm run dev",
+    "build": "npm run build --prefix client",
     "dev": "npx concurrently \"npm run server\" \"npm run client\""
   },
   "devDependencies": {
