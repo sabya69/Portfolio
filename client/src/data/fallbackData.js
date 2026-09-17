@@ -163,8 +163,18 @@ export const fallbackProjects = [
     category: "Full Stack / Web",
     techStack: ["Node.js", "Express.js", "Socket.io", "MongoDB", "HTML", "CSS", "JavaScript"],
     github: "https://github.com/sabya69/Test_real",
-    live: "",
+    live: "https://test-real-hazel.vercel.app/",
     featured: false,
+    images: [
+      {
+        url: "/assets/chat/chat-1.png",
+        caption: "Real-Time Chat App — Login & Authentication UI"
+      },
+      {
+        url: "/assets/chat/chat-2.png",
+        caption: "Real-Time Chat App — Group Chat Room & Messaging Interface"
+      }
+    ],
     highlights: [
       "Built a full-stack real-time chat application using Socket.io for low-latency, bi-directional communication; implemented user authentication, private messaging, and group chat rooms with persistent message history stored in MongoDB.",
       "Designed a responsive HTML/CSS/JavaScript front end with live typing indicators and online-status updates, and structured MongoDB schemas for efficient retrieval of conversation history."
