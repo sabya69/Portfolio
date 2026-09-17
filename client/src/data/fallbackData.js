@@ -186,8 +186,22 @@ export const fallbackProjects = [
     category: "Full Stack / Web",
     techStack: ["Node.js", "Express.js", "MongoDB", "HTML", "CSS", "JavaScript"],
     github: "https://github.com/sabya69/Backend_product_management_restart",
-    live: "",
+    live: "https://backend-product-management-restart.vercel.app/",
     featured: false,
+    images: [
+      {
+        url: "/assets/backend/backend-1.png",
+        caption: "Work Management System — Dashboard & Task Overview"
+      },
+      {
+        url: "/assets/backend/backend-2.png",
+        caption: "Work Management System — Product & Inventory Management"
+      },
+      {
+        url: "/assets/backend/backend-3.png",
+        caption: "Work Management System — User Authentication & Role-Based Access"
+      }
+    ],
     highlights: [
       "Developed a full-stack platform with RESTful APIs supporting complete CRUD operations for tasks, products, and inventory, backed by a MongoDB data layer with role-based access.",
       "Implemented secure user authentication and a real-time dashboard visualizing completed vs. pending tasks, improving task tracking and team accountability."
