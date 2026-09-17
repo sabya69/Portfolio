@@ -197,6 +197,10 @@ app.post('/api/contact', async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`🚀 Portfolio Express Backend running on http://localhost:${PORT}`);
-});
+if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`🚀 Portfolio Express Backend running on http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;
