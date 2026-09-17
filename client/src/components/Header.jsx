@@ -35,15 +35,15 @@ export default function Header({ onOpenTerminal }) {
             width: '42px',
             height: '42px',
             borderRadius: '12px',
-            background: 'linear-gradient(135deg, #5271ff 0%, #3b5bdb 100%)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontWeight: '800',
-            color: '#ffffff',
-            boxShadow: '0 6px 16px rgba(82, 113, 255, 0.3)'
+            overflow: 'hidden',
+            boxShadow: '0 6px 16px rgba(82, 113, 255, 0.3)',
+            flexShrink: 0
           }}>
-            SD
+            <img
+              src="/assets/ssdb.png"
+              alt="Sabyasachi Das Biswas"
+              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+            />
           </div>
           <div>
             <span style={{ fontWeight: '800', fontSize: '1.15rem', color: '#182135', letterSpacing: '-0.02em' }}>
