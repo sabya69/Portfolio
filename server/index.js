@@ -1,8 +1,7 @@
 const express = require('express');
 const cors = require('cors');
-const fs = require('fs');
-const path = require('path');
 const mongoose = require('mongoose');
+const initialData = require('./data/initialData.json');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -10,16 +9,9 @@ const PORT = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.json());
 
-const initialDataPath = path.join(__dirname, 'data', 'initialData.json');
-
-// Dynamic getter for JSON data
+// Load store cleanly
 function getLocalStore() {
-  try {
-    return JSON.parse(fs.readFileSync(initialDataPath, 'utf8'));
-  } catch (err) {
-    console.error('Error reading initialData.json:', err);
-    return { profile: {}, education: [], skillCategories: [], experience: [], projects: [] };
-  }
+  return initialData;
 }
 
 let contactMessages = [];
@@ -54,21 +46,22 @@ const ProjectModel = mongoose.model('Project', ProjectSchema);
 const ContactModel = mongoose.model('Contact', ContactSchema);
 
 // Attempt connection silently
-mongoose.connect(MONGO_URI)
-  .then(async () => {
-    isMongoConnected = true;
-    console.log('⚡ Connected to MongoDB instance!');
-    const count = await ProjectModel.countDocuments();
-    if (count === 0) {
-      const seedData = getLocalStore();
-      await ProjectModel.insertMany(seedData.projects);
-      console.log('🌱 Seeded initial projects into MongoDB!');
-    }
-  })
-  .catch(() => {
-    isMongoConnected = false;
-    console.log('ℹ️ Running in persistent JSON mode. Hot-reloading initialData.json enabled!');
-  });
+if (process.env.MONGO_URI) {
+  mongoose.connect(MONGO_URI)
+    .then(async () => {
+      isMongoConnected = true;
+      console.log('⚡ Connected to MongoDB instance!');
+      const count = await ProjectModel.countDocuments();
+      if (count === 0) {
+        const seedData = getLocalStore();
+        await ProjectModel.insertMany(seedData.projects);
+        console.log('🌱 Seeded initial projects into MongoDB!');
+      }
+    })
+    .catch(() => {
+      isMongoConnected = false;
+    });
+}
 
 // API Routes
 
@@ -77,7 +70,7 @@ app.get('/api/profile', (req, res) => {
   const store = getLocalStore();
   res.json({
     status: 'success',
-    database: isMongoConnected ? 'MongoDB' : 'In-Memory / JSON',
+    database: isMongoConnected ? 'MongoDB' : 'JSON',
     data: store.profile
   });
 });
@@ -109,7 +102,7 @@ app.get('/api/experience', (req, res) => {
   });
 });
 
-// GET Projects (Supporting category query filtering)
+// GET Projects
 app.get('/api/projects', async (req, res) => {
   const { category } = req.query;
   try {
@@ -128,7 +121,7 @@ app.get('/api/projects', async (req, res) => {
     res.json({
       status: 'success',
       count: projectsList.length,
-      database: isMongoConnected ? 'MongoDB' : 'In-Memory / JSON',
+      database: isMongoConnected ? 'MongoDB' : 'JSON',
       data: projectsList
     });
   } catch (err) {
@@ -164,7 +157,6 @@ app.post('/api/projects', async (req, res) => {
     } else {
       const store = getLocalStore();
       store.projects.unshift(newProject);
-      fs.writeFileSync(initialDataPath, JSON.stringify(store, null, 2));
       res.status(201).json({ status: 'success', message: 'Project added successfully!', data: newProject });
     }
   } catch (err) {

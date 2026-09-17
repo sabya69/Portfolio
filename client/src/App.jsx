@@ -9,19 +9,25 @@ import ContactSection from './components/ContactSection.jsx';
 import Footer from './components/Footer.jsx';
 import TerminalDrawer from './components/TerminalDrawer.jsx';
 
+import {
+  fallbackProfile,
+  fallbackEducation,
+  fallbackSkillCategories,
+  fallbackExperience,
+  fallbackProjects
+} from './data/fallbackData.js';
+
 export default function App() {
-  const [profile, setProfile] = useState(null);
-  const [skillCategories, setSkillCategories] = useState([]);
-  const [education, setEducation] = useState([]);
-  const [experience, setExperience] = useState([]);
-  const [projects, setProjects] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [profile, setProfile] = useState(fallbackProfile);
+  const [skillCategories, setSkillCategories] = useState(fallbackSkillCategories);
+  const [education, setEducation] = useState(fallbackEducation);
+  const [experience, setExperience] = useState(fallbackExperience);
+  const [projects, setProjects] = useState(fallbackProjects);
 
   const [isTerminalOpen, setIsTerminalOpen] = useState(false);
 
   const fetchPortfolioData = async () => {
     try {
-      setLoading(true);
       const [profRes, skillRes, eduRes, expRes, projRes] = await Promise.all([
         fetch('/api/profile'),
         fetch('/api/skills'),
@@ -30,46 +36,36 @@ export default function App() {
         fetch('/api/projects')
       ]);
 
-      const profData = await profRes.json();
-      const skillData = await skillRes.json();
-      const eduData = await eduRes.json();
-      const expData = await expRes.json();
-      const projData = await projRes.json();
-
-      if (profData.status === 'success') setProfile(profData.data);
-      if (skillData.status === 'success') setSkillCategories(skillData.data);
-      if (eduData.status === 'success') setEducation(eduData.data);
-      if (expData.status === 'success') setExperience(expData.data);
-      if (projData.status === 'success') setProjects(projData.data);
+      if (profRes.ok) {
+        const profData = await profRes.json();
+        if (profData.status === 'success' && profData.data) setProfile(profData.data);
+      }
+      if (skillRes.ok) {
+        const skillData = await skillRes.json();
+        if (skillData.status === 'success' && skillData.data) setSkillCategories(skillData.data);
+      }
+      if (eduRes.ok) {
+        const eduData = await eduRes.json();
+        if (eduData.status === 'success' && eduData.data) setEducation(eduData.data);
+      }
+      if (expRes.ok) {
+        const expData = await expRes.json();
+        if (expData.status === 'success' && expData.data) setExperience(expData.data);
+      }
+      if (projRes.ok) {
+        const projData = await projRes.json();
+        if (projData.status === 'success' && projData.data && projData.data.length > 0) {
+          setProjects(projData.data);
+        }
+      }
     } catch (err) {
-      console.error('Error loading portfolio data:', err);
-    } finally {
-      setLoading(false);
+      console.log('Using offline fallback data:', err);
     }
   };
 
   useEffect(() => {
     fetchPortfolioData();
   }, []);
-
-  if (loading) {
-    return (
-      <div style={{
-        minHeight: '100vh',
-        background: 'var(--bg-gradient)',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        fontFamily: 'var(--font-sans)',
-        color: 'var(--primary)',
-        fontWeight: '700'
-      }}>
-        <div className="pulse-status" style={{ width: '18px', height: '18px', marginBottom: '16px' }}></div>
-        <div>Loading Sabyasachi Portfolio...</div>
-      </div>
-    );
-  }
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
