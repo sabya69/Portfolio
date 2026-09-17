@@ -9,6 +9,13 @@
     "build": "npm run build --prefix client",
     "dev": "npx concurrently \"npm run server\" \"npm run client\""
   },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "mongoose": "^8.3.1",
+    "nodemailer": "^6.9.13"
+  },
   "devDependencies": {
     "concurrently": "^8.2.2"
   }

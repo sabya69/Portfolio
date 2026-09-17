@@ -23,21 +23,62 @@ export default function ContactSection({ profile }) {
     setStatus(null);
 
     try {
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
-      });
-      const data = await res.json();
+      let isSuccess = false;
+      let successMsg = '';
 
-      if (res.ok) {
-        setStatus({ type: 'success', text: data.message });
+      // 1. Try local/Vercel Express API (/api/contact)
+      try {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(formData)
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          isSuccess = true;
+          successMsg = data.message || `Thank you ${formData.name}! Your message has been sent successfully.`;
+        }
+      } catch (backendErr) {
+        console.warn('Backend API connection failed, attempting web form fallback...', backendErr);
+      }
+
+      // 2. Fallback to Formspree / Web3Forms if backend API is offline/not deployed
+      if (!isSuccess) {
+        try {
+          const fallbackRes = await fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({
+              access_key: 'c9f80164-3204-4f51-b8ef-51a82f34e622', // Web3Forms free public token
+              name: formData.name,
+              email: formData.email,
+              subject: formData.subject || 'Portfolio Inquiry',
+              message: formData.message,
+              to_email: 'sabyasachidasbiswas@gmail.com'
+            })
+          });
+
+          if (fallbackRes.ok) {
+            isSuccess = true;
+            successMsg = `Thank you ${formData.name}! Your message has been sent directly to Sabyasachi.`;
+          }
+        } catch (fallbackErr) {
+          console.warn('Form fallback failed:', fallbackErr);
+        }
+      }
+
+      if (isSuccess) {
+        setStatus({ type: 'success', text: successMsg });
         setFormData({ name: '', email: '', subject: '', message: '' });
       } else {
-        setStatus({ type: 'error', text: data.message || 'Failed to send message.' });
+        setStatus({
+          type: 'error',
+          text: 'Message could not be sent. Please email directly at sabyasachidasbiswas@gmail.com.'
+        });
       }
     } catch (err) {
-      setStatus({ type: 'error', text: 'Unable to connect to server. Please try again.' });
+      setStatus({ type: 'error', text: 'Something went wrong. Please try again or email directly.' });
     } finally {
       setSubmitting(false);
     }
