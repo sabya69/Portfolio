@@ -215,6 +215,12 @@ export const fallbackProjects = [
     github: "https://github.com/sabya69/IIT-Guwahati-Core-Lab-Website",
     live: "https://iit-guwhati-core-lab-website.vercel.app/",
     featured: false,
+    images: [
+      {
+        url: "/assets/corelab/iit.png",
+        caption: "IIT Guwahati CoRE Lab Website — Home & About Section"
+      }
+    ],
     highlights: [
       "Designed and developed the official website for the CoRE Lab at IIT Guwahati, showcasing lab research, publications, and team members with a clean, responsive layout.",
       "Deployed the site on Vercel with a maintainable structure for the lab to update content going forward."
