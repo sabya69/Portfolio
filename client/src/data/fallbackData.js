@@ -199,7 +199,7 @@ export const fallbackProjects = [
     category: "Full Stack / Web",
     techStack: ["HTML", "CSS", "JavaScript", "Vercel"],
     github: "https://github.com/sabya69/IIT-Guwahati-Core-Lab-Website",
-    live: "https://iit-guwahati-core-lab-website.vercel.app",
+    live: "https://iit-guwhati-core-lab-website.vercel.app/",
     featured: false,
     highlights: [
       "Designed and developed the official website for the CoRE Lab at IIT Guwahati, showcasing lab research, publications, and team members with a clean, responsive layout.",
