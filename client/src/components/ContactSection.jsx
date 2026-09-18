@@ -1,89 +1,7 @@
-import React, { useState } from 'react';
-import { Mail, Phone, MapPin, Send, CheckCircle2, AlertCircle, Linkedin, Github } from 'lucide-react';
+import React from 'react';
+import { Mail, Phone, MapPin, Send, Linkedin, Github } from 'lucide-react';
 
 export default function ContactSection({ profile }) {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: ''
-  });
-  const [status, setStatus] = useState(null);
-  const [submitting, setSubmitting] = useState(false);
-
-  if (!profile) return null;
-
-  const handleChange = (e) => {
-    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setSubmitting(true);
-    setStatus(null);
-
-    try {
-      let isSuccess = false;
-      let successMsg = '';
-
-      // 1. Try local/Vercel Express API (/api/contact)
-      try {
-        const res = await fetch('/api/contact', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify(formData)
-        });
-
-        if (res.ok) {
-          const data = await res.json();
-          isSuccess = true;
-          successMsg = data.message || `Thank you ${formData.name}! Your message has been sent successfully.`;
-        }
-      } catch (backendErr) {
-        console.warn('Backend API connection failed, attempting web form fallback...', backendErr);
-      }
-
-      // 2. Fallback to Formspree / Web3Forms if backend API is offline/not deployed
-      if (!isSuccess) {
-        try {
-          const fallbackRes = await fetch('https://api.web3forms.com/submit', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify({
-              access_key: 'c9f80164-3204-4f51-b8ef-51a82f34e622', // Web3Forms free public token
-              name: formData.name,
-              email: formData.email,
-              subject: formData.subject || 'Portfolio Inquiry',
-              message: formData.message,
-              to_email: 'sabyasachidasbiswas@gmail.com'
-            })
-          });
-
-          if (fallbackRes.ok) {
-            isSuccess = true;
-            successMsg = `Thank you ${formData.name}! Your message has been sent directly to Sabyasachi.`;
-          }
-        } catch (fallbackErr) {
-          console.warn('Form fallback failed:', fallbackErr);
-        }
-      }
-
-      if (isSuccess) {
-        setStatus({ type: 'success', text: successMsg });
-        setFormData({ name: '', email: '', subject: '', message: '' });
-      } else {
-        setStatus({
-          type: 'error',
-          text: 'Message could not be sent. Please email directly at sabyasachidasbiswas@gmail.com.'
-        });
-      }
-    } catch (err) {
-      setStatus({ type: 'error', text: 'Something went wrong. Please try again or email directly.' });
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
   return (
     <section id="contact" style={{ background: '#ffffff', borderTop: '1px solid #e2eaf4' }}>
       <div className="container">
@@ -156,90 +74,38 @@ export default function ContactSection({ profile }) {
 
           </div>
 
-          {/* Direct Message Form */}
-          <div className="card" style={{ padding: '36px', background: '#ffffff' }}>
-            <h3 style={{ fontSize: '1.3rem', fontWeight: '800', color: 'var(--text-heading)', marginBottom: '20px' }}>
-              Send a Message
+          {/* Connect Card */}
+          <div className="card" style={{ padding: '40px', background: '#ffffff', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ width: '64px', height: '64px', borderRadius: '16px', background: 'var(--primary-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '20px' }}>
+              <Mail size={32} color="var(--primary)" />
+            </div>
+
+            <h3 style={{ fontSize: '1.4rem', fontWeight: '800', color: 'var(--text-heading)', marginBottom: '8px' }}>
+              Send an Email Directly
             </h3>
+            <p style={{ color: 'var(--text-body)', fontSize: '0.96rem', maxWidth: '400px', marginBottom: '24px', lineHeight: '1.6' }}>
+              Got a project, research inquiry, or job opportunity? Click below to send an email straight to my inbox.
+            </p>
 
-            {status && (
-              <div style={{
-                padding: '12px 16px',
-                borderRadius: 'var(--radius-sm)',
-                marginBottom: '20px',
-                background: status.type === 'success' ? '#ecfdf5' : '#fff1f2',
-                border: `1px solid ${status.type === 'success' ? '#10b981' : '#ff6b6b'}`,
-                color: status.type === 'success' ? '#047857' : '#be123c',
-                fontSize: '0.9rem',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px'
-              }}>
-                {status.type === 'success' ? <CheckCircle2 size={17} /> : <AlertCircle size={17} />}
-                <span>{status.text}</span>
-              </div>
-            )}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', maxWidth: '360px' }}>
+              <a
+                href={`mailto:${profile.email}?subject=Software%20Engineering%20Inquiry`}
+                className="btn-primary"
+                style={{ padding: '14px 24px', fontSize: '1rem', justifyContent: 'center', textDecoration: 'none' }}
+              >
+                <Send size={18} /> Compose Email ({profile.email})
+              </a>
 
-            <form onSubmit={handleSubmit}>
-              
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-                <div className="form-group">
-                  <label className="form-label">Name *</label>
-                  <input
-                    type="text"
-                    name="name"
-                    required
-                    placeholder="Your Name"
-                    className="form-input"
-                    value={formData.name}
-                    onChange={handleChange}
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label className="form-label">Email *</label>
-                  <input
-                    type="email"
-                    name="email"
-                    required
-                    placeholder="you@example.com"
-                    className="form-input"
-                    value={formData.email}
-                    onChange={handleChange}
-                  />
-                </div>
-              </div>
-
-              <div className="form-group">
-                <label className="form-label">Subject</label>
-                <input
-                  type="text"
-                  name="subject"
-                  placeholder="Software Engineering Inquiry"
-                  className="form-input"
-                  value={formData.subject}
-                  onChange={handleChange}
-                />
-              </div>
-
-              <div className="form-group">
-                <label className="form-label">Message *</label>
-                <textarea
-                  name="message"
-                  required
-                  rows={4}
-                  placeholder="Write your message here..."
-                  className="form-textarea"
-                  value={formData.message}
-                  onChange={handleChange}
-                />
-              </div>
-
-              <button type="submit" disabled={submitting} className="btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
-                <Send size={18} /> {submitting ? 'Sending...' : 'Send Message'}
-              </button>
-
-            </form>
+              <a
+                href="https://docs.google.com/forms"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-secondary"
+                style={{ padding: '12px 24px', fontSize: '0.94rem', justifyContent: 'center', textDecoration: 'none' }}
+              >
+                📋 Open Google Form
+              </a>
+            </div>
           </div>
 
         </div>

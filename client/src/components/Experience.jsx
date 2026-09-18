@@ -26,6 +26,7 @@ export default function Experience({ experience }) {
           maxWidth: '860px',
           margin: '0 auto',
           paddingLeft: '28px',
+          className: 'timeline-container',
           borderLeft: '2px solid #c7d7f0'
         }}>
           {experience.map((exp, index) => (
@@ -40,6 +41,7 @@ export default function Experience({ experience }) {
               <div style={{
                 position: 'absolute',
                 left: '-37px',
+                className: 'timeline-node',
                 top: '4px',
                 width: '16px',
                 height: '16px',

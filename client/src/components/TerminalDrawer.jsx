@@ -112,7 +112,7 @@ export default function TerminalDrawer({ isOpen, onClose, profile, projects, ski
         style={{
           width: '90%',
           maxWidth: '750px',
-          height: '500px',
+          height: 'min(500px, 82vh)',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',

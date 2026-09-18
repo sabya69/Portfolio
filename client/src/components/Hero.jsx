@@ -5,12 +5,12 @@ export default function Hero({ profile, onOpenTerminal }) {
   if (!profile) return null;
 
   return (
-    <section id="hero" style={{ paddingTop: '135px', paddingBottom: '75px' }}>
+    <section id="hero" style={{ paddingTop: 'clamp(95px, 12vw, 135px)', paddingBottom: '75px' }}>
       <div className="container">
         
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
           gap: '48px',
           alignItems: 'center'
         }}>

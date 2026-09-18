@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Terminal, Send } from 'lucide-react';
+import { Terminal, Menu, X } from 'lucide-react';
 
 export default function Header({ onOpenTerminal }) {
   const [scrolled, setScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -25,18 +26,18 @@ export default function Header({ onOpenTerminal }) {
     <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 ${
       scrolled 
         ? 'bg-white/85 backdrop-blur-md border-b border-[#e2eaf4] py-3 shadow-xs' 
-        : 'bg-transparent py-5'
+        : 'bg-transparent py-4'
     }`}>
       <div className="container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         
         {/* Brand Logo */}
-        <a href="#hero" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <a href="#hero" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '10px' }}>
           <div style={{
-            width: '42px',
-            height: '42px',
-            borderRadius: '12px',
+            width: '38px',
+            height: '38px',
+            borderRadius: '10px',
             overflow: 'hidden',
-            boxShadow: '0 6px 16px rgba(82, 113, 255, 0.3)',
+            boxShadow: '0 4px 14px rgba(82, 113, 255, 0.3)',
             flexShrink: 0
           }}>
             <img
@@ -46,17 +47,17 @@ export default function Header({ onOpenTerminal }) {
             />
           </div>
           <div>
-            <span style={{ fontWeight: '800', fontSize: '1.15rem', color: '#182135', letterSpacing: '-0.02em' }}>
+            <span style={{ fontWeight: '800', fontSize: 'clamp(0.95rem, 3.5vw, 1.12rem)', color: '#182135', letterSpacing: '-0.02em', display: 'block', lineHeight: '1.2' }}>
               Sabyasachi Das Biswas
             </span>
-            <span style={{ display: 'block', fontSize: '0.74rem', color: '#5271ff', fontWeight: '700', letterSpacing: '0.04em' }}>
+            <span style={{ display: 'block', fontSize: '0.68rem', color: '#5271ff', fontWeight: '700', letterSpacing: '0.04em' }}>
               SOFTWARE ENGINEER & AI RESEARCHER
             </span>
           </div>
         </a>
 
-        {/* Navigation Links */}
-        <nav style={{ display: 'flex', alignItems: 'center', gap: '28px' }}>
+        {/* Navigation Links - Desktop */}
+        <nav className="desktop-nav">
           {navLinks.map((link) => (
             <a
               key={link.name}
@@ -76,8 +77,8 @@ export default function Header({ onOpenTerminal }) {
           ))}
         </nav>
 
-        {/* Header Action Buttons */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        {/* Header Action Buttons - Desktop */}
+        <div className="desktop-actions">
           <button
             onClick={onOpenTerminal}
             className="btn-secondary"
@@ -96,6 +97,58 @@ export default function Header({ onOpenTerminal }) {
           </a>
         </div>
 
+        {/* Mobile Toggle Button */}
+        <button
+          className="mobile-toggle"
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          aria-label="Toggle Navigation Menu"
+        >
+          {mobileMenuOpen ? <X size={26} /> : <Menu size={26} />}
+        </button>
+
+      </div>
+
+      {/* Mobile Dropdown Navigation Menu */}
+      <div className={`mobile-nav-menu ${mobileMenuOpen ? 'open' : ''}`}>
+        {navLinks.map((link) => (
+          <a
+            key={link.name}
+            href={link.href}
+            onClick={() => setMobileMenuOpen(false)}
+            style={{
+              color: '#182135',
+              textDecoration: 'none',
+              fontWeight: '700',
+              fontSize: '0.98rem',
+              padding: '10px 0',
+              borderBottom: '1px solid #f0f5ff'
+            }}
+          >
+            {link.name}
+          </a>
+        ))}
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', paddingTop: '10px' }}>
+          <button
+            onClick={() => {
+              setMobileMenuOpen(false);
+              onOpenTerminal();
+            }}
+            className="btn-secondary"
+            style={{ width: '100%', justifyContent: 'center', fontFamily: 'var(--font-mono)' }}
+          >
+            <Terminal size={16} color="var(--primary)" /> Open CLI Mode
+          </button>
+
+          <a
+            href="#contact"
+            onClick={() => setMobileMenuOpen(false)}
+            className="btn-primary"
+            style={{ width: '100%', justifyContent: 'center' }}
+          >
+            Connect
+          </a>
+        </div>
       </div>
     </header>
   );
