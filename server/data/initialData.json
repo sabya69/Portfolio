@@ -35,27 +35,61 @@
   "skillCategories": [
     {
       "name": "Languages",
-      "skills": ["Python", "C++", "C", "Java", "JavaScript"]
+      "skills": [
+        "Python",
+        "C++",
+        "C",
+        "Java",
+        "JavaScript"
+      ]
     },
     {
       "name": "Web Technologies",
-      "skills": ["HTML5", "CSS3", "React", "Flask", "Node.js", "Express.js"]
+      "skills": [
+        "HTML5",
+        "CSS3",
+        "React",
+        "Flask",
+        "Node.js",
+        "Express.js"
+      ]
     },
     {
       "name": "Databases",
-      "skills": ["MongoDB", "MySQL"]
+      "skills": [
+        "MongoDB",
+        "MySQL"
+      ]
     },
     {
       "name": "AI/ML & Computer Vision",
-      "skills": ["OpenCV", "MediaPipe", "NumPy", "Pandas", "YOLOv8", "PyAutoGUI"]
+      "skills": [
+        "OpenCV",
+        "MediaPipe",
+        "NumPy",
+        "Pandas",
+        "YOLOv8",
+        "PyAutoGUI"
+      ]
     },
     {
       "name": "Systems & Networking",
-      "skills": ["Linux CLI", "SSH", "IP/Network Troubleshooting", "Serial Communication", "Process Management"]
+      "skills": [
+        "Linux CLI",
+        "SSH",
+        "IP/Network Troubleshooting",
+        "Serial Communication",
+        "Process Management"
+      ]
     },
     {
       "name": "Tools & Platforms",
-      "skills": ["Git", "GitHub", "Linux", "Raspberry Pi"]
+      "skills": [
+        "Git",
+        "GitHub",
+        "Linux",
+        "Raspberry Pi"
+      ]
     }
   ],
   "experience": [
@@ -92,7 +126,13 @@
       "id": "proj-6",
       "title": "Multi-Threaded Site Crawler & Hierarchy Analyzer",
       "category": "Systems & Data",
-      "techStack": ["Python", "Flask", "MongoDB", "Multithreading", "BeautifulSoup"],
+      "techStack": [
+        "Python",
+        "Flask",
+        "MongoDB",
+        "Multithreading",
+        "BeautifulSoup"
+      ],
       "github": "https://github.com/sabya69/crawler-app",
       "live": "",
       "featured": true,
@@ -120,7 +160,13 @@
       "id": "proj-2",
       "title": "YOLOv8 Edge Drone Detection System",
       "category": "AI/ML & Computer Vision",
-      "techStack": ["YOLOv8", "Python", "Raspberry Pi", "OpenCV", "Linux CLI"],
+      "techStack": [
+        "YOLOv8",
+        "Python",
+        "Raspberry Pi",
+        "OpenCV",
+        "Linux CLI"
+      ],
       "github": "https://github.com/sabya69/Drone-detection-test",
       "live": "",
       "featured": true,
@@ -139,7 +185,12 @@
       "id": "proj-1",
       "title": "Eye Tracker Virtual Keyboard & Mouse",
       "category": "AI/ML & Computer Vision",
-      "techStack": ["Python", "OpenCV", "MediaPipe", "PyAutoGUI"],
+      "techStack": [
+        "Python",
+        "OpenCV",
+        "MediaPipe",
+        "PyAutoGUI"
+      ],
       "github": "https://github.com/sabya69/eye-tracking",
       "live": "",
       "featured": true,
@@ -158,10 +209,28 @@
       "id": "proj-3",
       "title": "Real-Time Chat Application",
       "category": "Full Stack / Web",
-      "techStack": ["Node.js", "Express.js", "Socket.io", "MongoDB", "HTML", "CSS", "JavaScript"],
+      "techStack": [
+        "Node.js",
+        "Express.js",
+        "Socket.io",
+        "MongoDB",
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
       "github": "https://github.com/sabya69/Test_real",
-      "live": "",
+      "live": "https://test-real-hazel.vercel.app/",
       "featured": false,
+      "images": [
+        {
+          "url": "/assets/chat/chat-1.png",
+          "caption": "Real-Time Chat App — Login & Authentication UI"
+        },
+        {
+          "url": "/assets/chat/chat-2.png",
+          "caption": "Real-Time Chat App — Group Chat Room & Messaging Interface"
+        }
+      ],
       "highlights": [
         "Built a full-stack real-time chat application using Socket.io for low-latency, bi-directional communication; implemented user authentication, private messaging, and group chat rooms with persistent message history stored in MongoDB.",
         "Designed a responsive HTML/CSS/JavaScript front end with live typing indicators and online-status updates, and structured MongoDB schemas for efficient retrieval of conversation history."
@@ -171,10 +240,31 @@
       "id": "proj-4",
       "title": "Work Management System",
       "category": "Full Stack / Web",
-      "techStack": ["Node.js", "Express.js", "MongoDB", "HTML", "CSS", "JavaScript"],
+      "techStack": [
+        "Node.js",
+        "Express.js",
+        "MongoDB",
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
       "github": "https://github.com/sabya69/Backend_product_management_restart",
-      "live": "",
+      "live": "https://backend-product-management-restart.vercel.app/",
       "featured": false,
+      "images": [
+        {
+          "url": "/assets/backend/backend-1.png",
+          "caption": "Work Management System — Dashboard & Task Overview"
+        },
+        {
+          "url": "/assets/backend/backend-2.png",
+          "caption": "Work Management System — Product & Inventory Management"
+        },
+        {
+          "url": "/assets/backend/backend-3.png",
+          "caption": "Work Management System — User Authentication & Role-Based Access"
+        }
+      ],
       "highlights": [
         "Developed a full-stack platform with RESTful APIs supporting complete CRUD operations for tasks, products, and inventory, backed by a MongoDB data layer with role-based access.",
         "Implemented secure user authentication and a real-time dashboard visualizing completed vs. pending tasks, improving task tracking and team accountability."
@@ -184,10 +274,21 @@
       "id": "proj-5",
       "title": "IIT Guwahati CoRE Lab Website",
       "category": "Full Stack / Web",
-      "techStack": ["HTML", "CSS", "JavaScript", "Vercel"],
+      "techStack": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "Vercel"
+      ],
       "github": "https://github.com/sabya69/IIT-Guwahati-Core-Lab-Website",
-      "live": "https://iit-guwahati-core-lab-website.vercel.app",
+      "live": "https://iit-guwahati-core-lab-website.vercel.app/",
       "featured": false,
+      "images": [
+        {
+          "url": "/assets/corelab/iit.png",
+          "caption": "IIT Guwahati CoRE Lab Website — Home & About Section"
+        }
+      ],
       "highlights": [
         "Designed and developed the official website for the CoRE Lab at IIT Guwahati, showcasing lab research, publications, and team members with a clean, responsive layout.",
         "Deployed the site on Vercel with a maintainable structure for the lab to update content going forward."

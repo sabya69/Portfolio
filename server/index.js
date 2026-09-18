@@ -43,11 +43,17 @@ if (process.env.MONGO_URI) {
     .then(async () => {
       isMongoConnected = true;
       console.log('⚡ Connected to MongoDB instance!');
+      const seedData = getLocalStore();
       const count = await ProjectModel.countDocuments();
       if (count === 0) {
-        const seedData = getLocalStore();
         await ProjectModel.insertMany(seedData.projects);
         console.log('🌱 Seeded initial projects into MongoDB!');
+      } else {
+        for (const proj of seedData.projects) {
+          if (proj.id && proj.images) {
+            await ProjectModel.updateOne({ id: proj.id }, { $set: { images: proj.images, live: proj.live } });
+          }
+        }
       }
     })
     .catch(() => {
