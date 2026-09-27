@@ -3,6 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
 const nodemailer = require('nodemailer');
+const rateLimit = require('express-rate-limit');
 const initialData = require('./data/initialData.json');
 
 const app = express();
@@ -10,6 +11,33 @@ const PORT = process.env.PORT || 5000;
 
 app.use(cors());
 app.use(express.json());
+
+// General API Rate Limiter (Max 100 requests per 15 minutes per IP)
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    status: 'error',
+    message: 'Too many requests from this IP. Please try again after 15 minutes.'
+  }
+});
+
+// Strict Contact Form Rate Limiter (Max 3 emails per 15 minutes per IP to prevent spam attacks)
+const contactLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 3,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    status: 'error',
+    message: 'Too many contact messages sent from your IP address. Please wait 15 minutes before sending another message.'
+  }
+});
+
+// Apply general rate limiting to all /api routes
+app.use('/api', apiLimiter);
 
 // Load store cleanly
 function getLocalStore() {
@@ -163,8 +191,8 @@ app.post('/api/projects', async (req, res) => {
   }
 });
 
-// POST Send Email via Nodemailer (SMTP)
-app.post('/api/contact', async (req, res) => {
+// POST Send Email via Nodemailer (SMTP) - Protected by contactLimiter (Max 3/15min)
+app.post('/api/contact', contactLimiter, async (req, res) => {
   try {
     const { name, email, subject, message } = req.body;
 
