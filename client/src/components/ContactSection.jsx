@@ -171,7 +171,7 @@ export default function ContactSection({ profile }) {
                     value={formData.name}
                     onChange={handleChange}
                     required
-                    placeholder="John Doe"
+                    placeholder="Enter your full name"
                     style={{
                       width: '100%',
                       padding: '10px 14px',
@@ -194,7 +194,7 @@ export default function ContactSection({ profile }) {
                     value={formData.email}
                     onChange={handleChange}
                     required
-                    placeholder="john@example.com"
+                    placeholder="your.email@example.com"
                     style={{
                       width: '100%',
                       padding: '10px 14px',
