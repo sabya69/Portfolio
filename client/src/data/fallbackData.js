@@ -70,7 +70,6 @@ export const fallbackExperience = [
     period: "Jun 2026 – Aug 2026",
     location: "Assam, India",
     github: "https://github.com/sabya69/Drone-detection-test",
-    certificate: "/assets/certificates/iitg-certificate.jpeg",
     highlights: [
       "Developed a real-time drone detection system using computer vision and deep learning (YOLOv8), optimized for deployment on Raspberry Pi embedded hardware under resource-constrained Linux environments.",
       "Worked with Linux-based Raspberry Pi systems for application deployment, process execution, SSH-based remote access, network connectivity troubleshooting, and serial-port communication with embedded hardware.",
@@ -84,7 +83,6 @@ export const fallbackExperience = [
     period: "Jun 2025 – Aug 2025",
     location: "India",
     github: "https://github.com/sabya69/crawler-app",
-    certificate: "/assets/certificates/stqc-certificate.jpeg",
     highlights: [
       "Architected and deployed a multi-threaded web crawler in Python/Flask for structured data extraction, using link analysis and automated resource categorization to improve data coverage across complex, multi-level site hierarchies.",
       "Persisted crawl history and metadata in MongoDB for downstream analytics and automated processing."
