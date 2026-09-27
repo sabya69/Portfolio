@@ -3,7 +3,7 @@ export const fallbackProfile = {
   title: "Full-Stack Developer & AI/ML Systems Engineer",
   phone: "+91 6009671358",
   email: "sabyasachidasbiswas@gmail.com",
-  linkedin: "https://linkedin.com/in/sabyasachi-das-biswas",
+  linkedin: "https://www.linkedin.com/in/sabyasachi-das-biswas-a795b8245/",
   github: "https://github.com/sabya69",
   instagram: "https://www.instagram.com/sabya.py/",
   facebook: "https://www.facebook.com/profile.php?id=61555198880685",
