@@ -4,6 +4,7 @@ import Hero from './components/Hero.jsx';
 import Skills from './components/Skills.jsx';
 import Experience from './components/Experience.jsx';
 import Projects from './components/Projects.jsx';
+import GithubSection from './components/GithubSection.jsx';
 import ResumeSection from './components/ResumeSection.jsx';
 import ContactSection from './components/ContactSection.jsx';
 import Footer from './components/Footer.jsx';
@@ -79,6 +80,7 @@ export default function App() {
         <Skills skillCategories={skillCategories} />
         <Experience experience={experience} />
         <Projects projects={projects} />
+        <GithubSection profile={profile} />
         <ResumeSection
           profile={profile}
           education={education}

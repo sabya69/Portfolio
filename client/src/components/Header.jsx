@@ -18,6 +18,7 @@ export default function Header({ onOpenTerminal }) {
     { name: 'Skills', href: '#skills' },
     { name: 'Experience', href: '#experience' },
     { name: 'Projects', href: '#projects' },
+    { name: 'GitHub Streak', href: '#github' },
     { name: 'Resume', href: '#resume' },
     { name: 'Contact', href: '#contact' }
   ];
