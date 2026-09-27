@@ -5,6 +5,8 @@ export const fallbackProfile = {
   email: "sabyasachidasbiswas@gmail.com",
   linkedin: "https://linkedin.com/in/sabyasachi-das-biswas",
   github: "https://github.com/sabya69",
+  instagram: "https://www.instagram.com/sabya.py/",
+  facebook: "https://www.facebook.com/profile.php?id=61555198880685",
   location: "Agartala, Tripura",
   summary: "Final-year CS undergraduate with hands-on experience in full-stack development, AI/ML research, Linux-based embedded systems, and data engineering. Passionate about building scalable, impactful software and solving algorithmic challenges."
 };

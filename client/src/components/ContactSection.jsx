@@ -120,12 +120,18 @@ export default function ContactSection({ profile }) {
 
             <div style={{ borderTop: '1px solid #e2eaf4', paddingTop: '20px' }}>
               <div style={{ fontSize: '0.82rem', color: 'var(--text-dim)', fontWeight: '700', marginBottom: '12px' }}>PROFILES:</div>
-              <div style={{ display: 'flex', gap: '10px' }}>
-                <a href={profile.github} target="_blank" rel="noopener noreferrer" className="btn-secondary" style={{ flex: 1, padding: '10px', justifyContent: 'center' }}>
-                  <Github size={17} /> GitHub
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                <a href={profile.github} target="_blank" rel="noopener noreferrer" className="btn-secondary" style={{ padding: '8px 12px', fontSize: '0.85rem', justifyContent: 'center' }}>
+                  <Github size={16} /> GitHub
                 </a>
-                <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="btn-secondary" style={{ flex: 1, padding: '10px', justifyContent: 'center' }}>
-                  <Linkedin size={17} /> LinkedIn
+                <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="btn-secondary" style={{ padding: '8px 12px', fontSize: '0.85rem', justifyContent: 'center' }}>
+                  <Linkedin size={16} /> LinkedIn
+                </a>
+                <a href={profile.instagram || 'https://www.instagram.com/sabya.py/'} target="_blank" rel="noopener noreferrer" className="btn-secondary" style={{ padding: '8px 12px', fontSize: '0.85rem', justifyContent: 'center' }}>
+                  <Instagram size={16} /> Instagram
+                </a>
+                <a href={profile.facebook || 'https://www.facebook.com/profile.php?id=61555198880685'} target="_blank" rel="noopener noreferrer" className="btn-secondary" style={{ padding: '8px 12px', fontSize: '0.85rem', justifyContent: 'center' }}>
+                  <Facebook size={16} /> Facebook
                 </a>
               </div>
             </div>

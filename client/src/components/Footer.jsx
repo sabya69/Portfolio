@@ -1,10 +1,13 @@
 import React from 'react';
-import { ArrowUp, Github, Linkedin, Mail } from 'lucide-react';
+import { ArrowUp, Github, Linkedin, Mail, Instagram, Facebook } from 'lucide-react';
 
 export default function Footer({ profile }) {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const instagramUrl = profile?.instagram || "https://instagram.com";
+  const facebookUrl = profile?.facebook || "https://facebook.com";
 
   return (
     <footer style={{
@@ -46,19 +49,25 @@ export default function Footer({ profile }) {
             </span>
           </div>
 
-          <div style={{ display: 'flex', gap: '16px' }}>
+          <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
             {profile?.github && (
-              <a href={profile.github} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text-body)', transition: 'color 0.15s' }}>
+              <a href={profile.github} target="_blank" rel="noopener noreferrer" title="GitHub" style={{ color: 'var(--text-body)', transition: 'color 0.15s' }}>
                 <Github size={19} />
               </a>
             )}
             {profile?.linkedin && (
-              <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text-body)', transition: 'color 0.15s' }}>
+              <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" title="LinkedIn" style={{ color: 'var(--text-body)', transition: 'color 0.15s' }}>
                 <Linkedin size={19} />
               </a>
             )}
+            <a href={instagramUrl} target="_blank" rel="noopener noreferrer" title="Instagram" style={{ color: 'var(--text-body)', transition: 'color 0.15s' }}>
+              <Instagram size={19} />
+            </a>
+            <a href={facebookUrl} target="_blank" rel="noopener noreferrer" title="Facebook" style={{ color: 'var(--text-body)', transition: 'color 0.15s' }}>
+              <Facebook size={19} />
+            </a>
             {profile?.email && (
-              <a href={`mailto:${profile.email}`} style={{ color: 'var(--text-body)', transition: 'color 0.15s' }}>
+              <a href={`mailto:${profile.email}`} title="Email" style={{ color: 'var(--text-body)', transition: 'color 0.15s' }}>
                 <Mail size={19} />
               </a>
             )}
