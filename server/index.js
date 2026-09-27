@@ -2,6 +2,7 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
+const nodemailer = require('nodemailer');
 const initialData = require('./data/initialData.json');
 
 const app = express();
@@ -160,8 +161,79 @@ app.post('/api/projects', async (req, res) => {
   } catch (err) {
     res.status(500).json({ status: 'error', message: err.message });
   }
-});
 
+// POST Send Email via Nodemailer (SMTP)
+app.post('/api/contact', async (req, res) => {
+  try {
+    const { name, email, subject, message } = req.body;
+
+    if (!name || !email || !message) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Please provide your name, email address, and message.'
+      });
+    }
+
+    const emailUser = process.env.EMAIL_USER;
+    const emailPass = process.env.EMAIL_PASS;
+    const notificationEmail = process.env.NOTIFICATION_EMAIL || emailUser || 'sabyasachidasbiswas@gmail.com';
+
+    if (!emailUser || !emailPass) {
+      console.warn('⚠️ SMTP credentials not set (EMAIL_USER / EMAIL_PASS missing in .env)');
+      return res.status(500).json({
+        status: 'error',
+        message: 'Email service is not configured yet on the server. Please set EMAIL_USER and EMAIL_PASS environment variables.'
+      });
+    }
+
+    // Configure SMTP transporter
+    const transporter = nodemailer.createTransport({
+      service: process.env.SMTP_SERVICE || 'gmail',
+      host: process.env.SMTP_HOST || 'smtp.gmail.com',
+      port: Number(process.env.SMTP_PORT) || 465,
+      secure: process.env.SMTP_SECURE !== 'false',
+      auth: {
+        user: emailUser,
+        pass: emailPass
+      }
+    });
+
+    const mailOptions = {
+      from: `"${name} (Portfolio Inquiry)" <${emailUser}>`,
+      replyTo: email,
+      to: notificationEmail,
+      subject: `[Portfolio Contact] ${subject || 'New Message'} from ${name}`,
+      html: `
+        <div style="font-family: Arial, sans-serif; padding: 24px; color: #1e293b; max-width: 600px; border: 1px solid #e2e8f0; border-radius: 12px; background-color: #ffffff;">
+          <h2 style="color: #2563eb; margin-top: 0; font-size: 20px;">📩 New Contact Inquiry</h2>
+          <p style="color: #64748b; font-size: 14px;">Someone submitted a contact request from your Portfolio website.</p>
+          <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 16px 0;" />
+          <p><strong>Name:</strong> ${name}</p>
+          <p><strong>Sender Email:</strong> <a href="mailto:${email}" style="color: #2563eb;">${email}</a></p>
+          <p><strong>Subject:</strong> ${subject || 'N/A'}</p>
+          <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 16px 0;" />
+          <p><strong>Message Content:</strong></p>
+          <div style="background: #f8fafc; padding: 16px; border-radius: 8px; border: 1px solid #cbd5e1; white-space: pre-wrap; font-size: 15px; color: #0f172a;">${message}</div>
+          <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0 10px 0;" />
+          <p style="font-size: 12px; color: #94a3b8; text-align: center;">Sent directly via Portfolio Express Nodemailer Service.</p>
+        </div>
+      `
+    };
+
+    await transporter.sendMail(mailOptions);
+
+    res.status(200).json({
+      status: 'success',
+      message: 'Message sent successfully! I will reply to your email as soon as possible.'
+    });
+  } catch (err) {
+    console.error('❌ Nodemailer Email Error:', err);
+    res.status(500).json({
+      status: 'error',
+      message: err.message || 'Failed to send email. Please check server SMTP configuration.'
+    });
+  }
+});
 
 if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
   app.listen(PORT, () => {

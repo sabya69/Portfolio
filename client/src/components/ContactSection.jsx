@@ -1,7 +1,63 @@
-import React from 'react';
-import { Mail, Phone, MapPin, Send, Linkedin, Github } from 'lucide-react';
+import React, { useState } from 'react';
+import { Mail, Phone, MapPin, Send, Linkedin, Github, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
 
 export default function ContactSection({ profile }) {
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    subject: '',
+    message: ''
+  });
+
+  const [status, setStatus] = useState({
+    submitting: false,
+    success: false,
+    message: ''
+  });
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setStatus({ submitting: true, success: false, message: '' });
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(formData)
+      });
+
+      const result = await response.json();
+
+      if (response.ok && result.status === 'success') {
+        setStatus({
+          submitting: false,
+          success: true,
+          message: result.message || 'Your message has been sent successfully!'
+        });
+        setFormData({ name: '', email: '', subject: '', message: '' });
+      } else {
+        setStatus({
+          submitting: false,
+          success: false,
+          message: result.message || 'Failed to send message. Please try again.'
+        });
+      }
+    } catch (err) {
+      setStatus({
+        submitting: false,
+        success: false,
+        message: 'Network error occurred. Please try again later.'
+      });
+    }
+  };
+
   return (
     <section id="contact" style={{ background: '#ffffff', borderTop: '1px solid #e2eaf4' }}>
       <div className="container">
@@ -19,45 +75,47 @@ export default function ContactSection({ profile }) {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '32px' }}>
           
           {/* Contact Details Card */}
-          <div className="card" style={{ padding: '36px', background: '#f8fbff' }}>
-            <h3 style={{ fontSize: '1.3rem', fontWeight: '800', color: 'var(--text-heading)', marginBottom: '20px' }}>
-              Direct Contact
-            </h3>
+          <div className="card" style={{ padding: '36px', background: '#f8fbff', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+            <div>
+              <h3 style={{ fontSize: '1.3rem', fontWeight: '800', color: 'var(--text-heading)', marginBottom: '20px' }}>
+                Direct Contact Details
+              </h3>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', marginBottom: '32px' }}>
-              
-              <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: '#ffffff', border: '1px solid #e2eaf4', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: 'var(--shadow-sm)' }}>
-                  <Mail size={20} color="var(--primary)" />
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', marginBottom: '32px' }}>
+                
+                <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                  <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: '#ffffff', border: '1px solid #e2eaf4', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: 'var(--shadow-sm)' }}>
+                    <Mail size={20} color="var(--primary)" />
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-dim)', textTransform: 'uppercase', fontWeight: '700' }}>Email</div>
+                    <a href={`mailto:${profile.email}`} style={{ color: 'var(--text-heading)', textDecoration: 'none', fontWeight: '700', fontSize: '0.96rem' }}>
+                      {profile.email}
+                    </a>
+                  </div>
                 </div>
-                <div>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--text-dim)', textTransform: 'uppercase', fontWeight: '700' }}>Email</div>
-                  <a href={`mailto:${profile.email}`} style={{ color: 'var(--text-heading)', textDecoration: 'none', fontWeight: '700', fontSize: '0.96rem' }}>
-                    {profile.email}
-                  </a>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                  <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: '#ffffff', border: '1px solid #e2eaf4', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: 'var(--shadow-sm)' }}>
+                    <Phone size={20} color="var(--accent-emerald)" />
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-dim)', textTransform: 'uppercase', fontWeight: '700' }}>Phone</div>
+                    <div style={{ color: 'var(--text-heading)', fontWeight: '700', fontSize: '0.96rem' }}>{profile.phone}</div>
+                  </div>
                 </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                  <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: '#ffffff', border: '1px solid #e2eaf4', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: 'var(--shadow-sm)' }}>
+                    <MapPin size={20} color="var(--accent-coral)" />
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-dim)', textTransform: 'uppercase', fontWeight: '700' }}>Location</div>
+                    <div style={{ color: 'var(--text-heading)', fontWeight: '700', fontSize: '0.96rem' }}>{profile.location}</div>
+                  </div>
+                </div>
+
               </div>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: '#ffffff', border: '1px solid #e2eaf4', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: 'var(--shadow-sm)' }}>
-                  <Phone size={20} color="var(--accent-emerald)" />
-                </div>
-                <div>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--text-dim)', textTransform: 'uppercase', fontWeight: '700' }}>Phone</div>
-                  <div style={{ color: 'var(--text-heading)', fontWeight: '700', fontSize: '0.96rem' }}>{profile.phone}</div>
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: '#ffffff', border: '1px solid #e2eaf4', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: 'var(--shadow-sm)' }}>
-                  <MapPin size={20} color="var(--accent-coral)" />
-                </div>
-                <div>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--text-dim)', textTransform: 'uppercase', fontWeight: '700' }}>Location</div>
-                  <div style={{ color: 'var(--text-heading)', fontWeight: '700', fontSize: '0.96rem' }}>{profile.location}</div>
-                </div>
-              </div>
-
             </div>
 
             <div style={{ borderTop: '1px solid #e2eaf4', paddingTop: '20px' }}>
@@ -74,38 +132,153 @@ export default function ContactSection({ profile }) {
 
           </div>
 
-          {/* Connect Card */}
-          <div className="card" style={{ padding: '40px', background: '#ffffff', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-            <div style={{ width: '64px', height: '64px', borderRadius: '16px', background: 'var(--primary-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '20px' }}>
-              <Mail size={32} color="var(--primary)" />
-            </div>
-
-            <h3 style={{ fontSize: '1.4rem', fontWeight: '800', color: 'var(--text-heading)', marginBottom: '8px' }}>
-              Send an Email Directly
+          {/* Interactive Contact Form */}
+          <div className="card" style={{ padding: '36px', background: '#ffffff' }}>
+            <h3 style={{ fontSize: '1.3rem', fontWeight: '800', color: 'var(--text-heading)', marginBottom: '8px' }}>
+              Send a Message
             </h3>
-            <p style={{ color: 'var(--text-body)', fontSize: '0.96rem', maxWidth: '400px', marginBottom: '24px', lineHeight: '1.6' }}>
-              Got a project, research inquiry, or job opportunity? Click below to send an email straight to my inbox.
+            <p style={{ color: 'var(--text-body)', fontSize: '0.9rem', marginBottom: '24px' }}>
+              Fill out the form below to send an email directly to my inbox via SMTP.
             </p>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', maxWidth: '360px' }}>
-              <a
-                href={`mailto:${profile.email}?subject=Software%20Engineering%20Inquiry`}
-                className="btn-primary"
-                style={{ padding: '14px 24px', fontSize: '1rem', justifyContent: 'center', textDecoration: 'none' }}
-              >
-                <Send size={18} /> Compose Email ({profile.email})
-              </a>
+            {status.message && (
+              <div style={{
+                padding: '12px 16px',
+                borderRadius: '8px',
+                marginBottom: '20px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                fontSize: '0.9rem',
+                backgroundColor: status.success ? '#ecfdf5' : '#fef2f2',
+                color: status.success ? '#047857' : '#b91c1c',
+                border: `1px solid ${status.success ? '#a7f3d0' : '#fecaca'}`
+              }}>
+                {status.success ? <CheckCircle size={18} /> : <AlertCircle size={18} />}
+                <span>{status.message}</span>
+              </div>
+            )}
 
-              <a
-                href="https://docs.google.com/forms"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-secondary"
-                style={{ padding: '12px 24px', fontSize: '0.94rem', justifyContent: 'center', textDecoration: 'none' }}
+            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', color: 'var(--text-heading)', marginBottom: '6px' }}>
+                    Your Name *
+                  </label>
+                  <input
+                    type="text"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    required
+                    placeholder="John Doe"
+                    style={{
+                      width: '100%',
+                      padding: '10px 14px',
+                      borderRadius: '8px',
+                      border: '1px solid #cbd5e1',
+                      fontSize: '0.95rem',
+                      outline: 'none',
+                      boxSizing: 'border-box'
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', color: 'var(--text-heading)', marginBottom: '6px' }}>
+                    Your Email *
+                  </label>
+                  <input
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    required
+                    placeholder="john@example.com"
+                    style={{
+                      width: '100%',
+                      padding: '10px 14px',
+                      borderRadius: '8px',
+                      border: '1px solid #cbd5e1',
+                      fontSize: '0.95rem',
+                      outline: 'none',
+                      boxSizing: 'border-box'
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', color: 'var(--text-heading)', marginBottom: '6px' }}>
+                  Subject
+                </label>
+                <input
+                  type="text"
+                  name="subject"
+                  value={formData.subject}
+                  onChange={handleChange}
+                  placeholder="Job Opportunity / Project Collaboration"
+                  style={{
+                    width: '100%',
+                    padding: '10px 14px',
+                    borderRadius: '8px',
+                    border: '1px solid #cbd5e1',
+                    fontSize: '0.95rem',
+                    outline: 'none',
+                    boxSizing: 'border-box'
+                  }}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', color: 'var(--text-heading)', marginBottom: '6px' }}>
+                  Message *
+                </label>
+                <textarea
+                  name="message"
+                  value={formData.message}
+                  onChange={handleChange}
+                  required
+                  rows="4"
+                  placeholder="Hello Sabyasachi, I'd like to discuss a project..."
+                  style={{
+                    width: '100%',
+                    padding: '10px 14px',
+                    borderRadius: '8px',
+                    border: '1px solid #cbd5e1',
+                    fontSize: '0.95rem',
+                    outline: 'none',
+                    boxSizing: 'border-box',
+                    resize: 'vertical',
+                    fontFamily: 'inherit'
+                  }}
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={status.submitting}
+                className="btn-primary"
+                style={{
+                  padding: '12px 24px',
+                  fontSize: '0.98rem',
+                  justify: 'center',
+                  cursor: status.submitting ? 'not-allowed' : 'pointer',
+                  opacity: status.submitting ? 0.7 : 1,
+                  marginTop: '4px'
+                }}
               >
-                📋 Open Google Form
-              </a>
-            </div>
+                {status.submitting ? (
+                  <>
+                    <Loader2 size={18} style={{ animation: 'spin 1s linear infinite' }} /> Sending Message...
+                  </>
+                ) : (
+                  <>
+                    <Send size={18} /> Send Message Directly
+                  </>
+                )}
+              </button>
+            </form>
           </div>
 
         </div>
@@ -114,3 +287,4 @@ export default function ContactSection({ profile }) {
     </section>
   );
 }
+
