@@ -161,6 +161,7 @@ app.post('/api/projects', async (req, res) => {
   } catch (err) {
     res.status(500).json({ status: 'error', message: err.message });
   }
+});
 
 // POST Send Email via Nodemailer (SMTP)
 app.post('/api/contact', async (req, res) => {
