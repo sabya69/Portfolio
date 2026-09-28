@@ -5,6 +5,7 @@ const mongoose = require('mongoose');
 const nodemailer = require('nodemailer');
 const rateLimit = require('express-rate-limit');
 const crypto = require('crypto');
+const { validateEmailDomain } = require('./emailValidator');
 const initialData = require('./data/initialData.json');
 
 const app = express();
@@ -25,15 +26,15 @@ const apiLimiter = rateLimit({
   }
 });
 
-// Strict Contact Form Rate Limiter (Max 3 emails per 15 minutes per IP to prevent spam attacks)
+// Strict Contact Form Rate Limiter (Max 2 emails per hour per IP to prevent spam attacks)
 const contactLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 3,
+  windowMs: 60 * 60 * 1000,
+  max: 2,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
     status: 'error',
-    message: 'Too many contact messages sent from your IP address. Please wait 15 minutes before sending another message.'
+    message: 'Too many contact messages sent from your IP address. Please wait 1 hour before sending another message.'
   }
 });
 
@@ -218,10 +219,10 @@ function createTransporter() {
   });
 }
 
-// OTP Rate Limiter (Max 5 OTP requests per 15 minutes per IP)
+// OTP Rate Limiter (Max 3 OTP requests per 15 minutes per IP)
 const otpLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 5,
+  max: 3,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -240,6 +241,15 @@ app.post('/api/contact/send-otp', otpLimiter, async (req, res) => {
     }
 
     const normalizedEmail = email.toLowerCase().trim();
+
+    // Block disposable/temporary email domains
+    const emailCheck = validateEmailDomain(normalizedEmail);
+    if (!emailCheck.valid) {
+      return res.status(403).json({
+        status: 'error',
+        message: emailCheck.reason
+      });
+    }
 
     // Check if this email has already sent a message (only if MongoDB is connected)
     if (isMongoConnected) {
@@ -328,6 +338,15 @@ app.post('/api/contact', contactLimiter, async (req, res) => {
     }
 
     const normalizedEmail = email.toLowerCase().trim();
+
+    // Block disposable/temporary email domains
+    const emailCheck = validateEmailDomain(normalizedEmail);
+    if (!emailCheck.valid) {
+      return res.status(403).json({
+        status: 'error',
+        message: emailCheck.reason
+      });
+    }
 
     // Verify OTP
     const storedOtp = otpStore.get(normalizedEmail);
