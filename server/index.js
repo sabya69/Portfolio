@@ -4,6 +4,7 @@ const cors = require('cors');
 const mongoose = require('mongoose');
 const nodemailer = require('nodemailer');
 const rateLimit = require('express-rate-limit');
+const crypto = require('crypto');
 const initialData = require('./data/initialData.json');
 
 const app = express();
@@ -64,6 +65,18 @@ const ProjectSchema = new mongoose.Schema({
 });
 
 const ProjectModel = mongoose.model('Project', ProjectSchema);
+
+// Schema to track emails that have already sent a contact message (one message per email)
+const ContactLogSchema = new mongoose.Schema({
+  email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+  name: String,
+  sentAt: { type: Date, default: Date.now }
+});
+
+const ContactLogModel = mongoose.model('ContactLog', ContactLogSchema);
+
+// In-memory OTP store: { email: { otp, expiresAt, attempts } }
+const otpStore = new Map();
 
 
 // Attempt connection silently
@@ -191,10 +204,114 @@ app.post('/api/projects', async (req, res) => {
   }
 });
 
-// POST Send Email via Nodemailer (SMTP) - Protected by contactLimiter (Max 3/15min)
+// Helper: create SMTP transporter
+function createTransporter() {
+  const emailUser = process.env.EMAIL_USER;
+  const emailPass = process.env.EMAIL_PASS;
+  if (!emailUser || !emailPass) return null;
+  return nodemailer.createTransport({
+    service: process.env.SMTP_SERVICE || 'gmail',
+    host: process.env.SMTP_HOST || 'smtp.gmail.com',
+    port: Number(process.env.SMTP_PORT) || 465,
+    secure: process.env.SMTP_SECURE !== 'false',
+    auth: { user: emailUser, pass: emailPass }
+  });
+}
+
+// OTP Rate Limiter (Max 5 OTP requests per 15 minutes per IP)
+const otpLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    status: 'error',
+    message: 'Too many OTP requests. Please try again after 15 minutes.'
+  }
+});
+
+// POST Send OTP to verify email before allowing contact message
+app.post('/api/contact/send-otp', otpLimiter, async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      return res.status(400).json({ status: 'error', message: 'Email is required.' });
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
+
+    // Check if this email has already sent a message (only if MongoDB is connected)
+    if (isMongoConnected) {
+      const existing = await ContactLogModel.findOne({ email: normalizedEmail });
+      if (existing) {
+        return res.status(409).json({
+          status: 'error',
+          message: 'A message has already been sent from this email address. Only one message per email is allowed.'
+        });
+      }
+    }
+
+    // Check if OTP was recently sent (prevent spamming the same email)
+    const existingOtp = otpStore.get(normalizedEmail);
+    if (existingOtp && existingOtp.expiresAt > Date.now() && (Date.now() - (existingOtp.createdAt || 0)) < 60000) {
+      return res.status(429).json({
+        status: 'error',
+        message: 'OTP was already sent. Please wait at least 1 minute before requesting a new one.'
+      });
+    }
+
+    // Generate 6-digit OTP
+    const otp = crypto.randomInt(100000, 999999).toString();
+    otpStore.set(normalizedEmail, {
+      otp,
+      expiresAt: Date.now() + 10 * 60 * 1000, // 10 minute expiry
+      createdAt: Date.now(),
+      attempts: 0
+    });
+
+    // Send OTP email
+    const transporter = createTransporter();
+    if (!transporter) {
+      return res.status(500).json({
+        status: 'error',
+        message: 'Email service is not configured on the server.'
+      });
+    }
+
+    await transporter.sendMail({
+      from: `"Sabyasachi Portfolio" <${process.env.EMAIL_USER}>`,
+      to: normalizedEmail,
+      subject: 'Your Verification Code - Sabyasachi Portfolio',
+      html: `
+        <div style="font-family: Arial, sans-serif; padding: 24px; color: #1e293b; max-width: 480px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background-color: #ffffff;">
+          <h2 style="color: #2563eb; margin-top: 0; font-size: 20px; text-align: center;">🔐 Email Verification</h2>
+          <p style="color: #64748b; font-size: 14px; text-align: center;">Use the code below to verify your email on Sabyasachi's Portfolio.</p>
+          <div style="background: linear-gradient(135deg, #2563eb, #7c3aed); color: #ffffff; font-size: 32px; font-weight: 800; letter-spacing: 8px; text-align: center; padding: 20px; border-radius: 10px; margin: 20px 0;">
+            ${otp}
+          </div>
+          <p style="font-size: 13px; color: #94a3b8; text-align: center;">This code expires in <strong>10 minutes</strong>. Do not share it with anyone.</p>
+        </div>
+      `
+    });
+
+    res.status(200).json({
+      status: 'success',
+      message: `Verification code sent to ${normalizedEmail}. Please check your inbox (and spam folder).`
+    });
+  } catch (err) {
+    console.error('❌ OTP Send Error:', err);
+    res.status(500).json({
+      status: 'error',
+      message: 'Failed to send verification code. Please try again.'
+    });
+  }
+});
+
+// POST Send Email via Nodemailer (SMTP) - Now requires OTP verification + one msg per email
 app.post('/api/contact', contactLimiter, async (req, res) => {
   try {
-    const { name, email, subject, message } = req.body;
+    const { name, email, subject, message, otp } = req.body;
 
     if (!name || !email || !message) {
       return res.status(400).json({
@@ -203,29 +320,74 @@ app.post('/api/contact', contactLimiter, async (req, res) => {
       });
     }
 
+    if (!otp) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Please verify your email first by entering the OTP sent to your inbox.'
+      });
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
+
+    // Verify OTP
+    const storedOtp = otpStore.get(normalizedEmail);
+    if (!storedOtp) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'No verification code found. Please request a new one.'
+      });
+    }
+
+    if (storedOtp.expiresAt < Date.now()) {
+      otpStore.delete(normalizedEmail);
+      return res.status(400).json({
+        status: 'error',
+        message: 'Verification code has expired. Please request a new one.'
+      });
+    }
+
+    // Limit OTP attempts to prevent brute-force
+    if (storedOtp.attempts >= 5) {
+      otpStore.delete(normalizedEmail);
+      return res.status(429).json({
+        status: 'error',
+        message: 'Too many incorrect attempts. Please request a new verification code.'
+      });
+    }
+
+    if (storedOtp.otp !== otp.toString().trim()) {
+      storedOtp.attempts += 1;
+      return res.status(400).json({
+        status: 'error',
+        message: `Incorrect verification code. ${5 - storedOtp.attempts} attempts remaining.`
+      });
+    }
+
+    // OTP is valid — clean it up
+    otpStore.delete(normalizedEmail);
+
+    // Check if this email has already sent a message
+    if (isMongoConnected) {
+      const existing = await ContactLogModel.findOne({ email: normalizedEmail });
+      if (existing) {
+        return res.status(409).json({
+          status: 'error',
+          message: 'A message has already been sent from this email address. Only one message per email is allowed.'
+        });
+      }
+    }
+
     const emailUser = process.env.EMAIL_USER;
-    const emailPass = process.env.EMAIL_PASS;
     const notificationEmail = process.env.NOTIFICATION_EMAIL || emailUser || 'sabyasachidasbiswas@gmail.com';
 
-    if (!emailUser || !emailPass) {
+    const transporter = createTransporter();
+    if (!transporter) {
       console.warn('⚠️ SMTP credentials not set (EMAIL_USER / EMAIL_PASS missing in .env)');
       return res.status(500).json({
         status: 'error',
         message: 'Email service is not configured yet on the server. Please set EMAIL_USER and EMAIL_PASS environment variables.'
       });
     }
-
-    // Configure SMTP transporter
-    const transporter = nodemailer.createTransport({
-      service: process.env.SMTP_SERVICE || 'gmail',
-      host: process.env.SMTP_HOST || 'smtp.gmail.com',
-      port: Number(process.env.SMTP_PORT) || 465,
-      secure: process.env.SMTP_SECURE !== 'false',
-      auth: {
-        user: emailUser,
-        pass: emailPass
-      }
-    });
 
     const mailOptions = {
       from: `"${name} (Portfolio Inquiry)" <${emailUser}>`,
@@ -236,6 +398,7 @@ app.post('/api/contact', contactLimiter, async (req, res) => {
         <div style="font-family: Arial, sans-serif; padding: 24px; color: #1e293b; max-width: 600px; border: 1px solid #e2e8f0; border-radius: 12px; background-color: #ffffff;">
           <h2 style="color: #2563eb; margin-top: 0; font-size: 20px;">📩 New Contact Inquiry</h2>
           <p style="color: #64748b; font-size: 14px;">Someone submitted a contact request from your Portfolio website.</p>
+          <p style="color: #047857; font-size: 13px; background: #ecfdf5; padding: 6px 12px; border-radius: 6px; display: inline-block;">✅ Email verified via OTP</p>
           <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 16px 0;" />
           <p><strong>Name:</strong> ${name}</p>
           <p><strong>Sender Email:</strong> <a href="mailto:${email}" style="color: #2563eb;">${email}</a></p>
@@ -250,6 +413,11 @@ app.post('/api/contact', contactLimiter, async (req, res) => {
     };
 
     await transporter.sendMail(mailOptions);
+
+    // Log this email in MongoDB so it can't send again
+    if (isMongoConnected) {
+      await ContactLogModel.create({ email: normalizedEmail, name });
+    }
 
     res.status(200).json({
       status: 'success',
