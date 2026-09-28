@@ -263,4 +263,192 @@ function validateEmailDomain(email) {
   };
 }
 
-module.exports = { validateEmailDomain, DISPOSABLE_EMAIL_DOMAINS, ALLOWED_EMAIL_DOMAINS };
+/**
+ * Detects if an email username looks like random gibberish (keyboard mashing).
+ * Examples of gibberish: hdifidsfhu, xkjqzwp, asdfjkl
+ * Examples of valid: john.doe, sabyasachi, priya_sharma123
+ * 
+ * Uses multiple heuristics:
+ * 1. Consonant cluster analysis — real names rarely have 4+ consecutive consonants
+ * 2. Vowel ratio — gibberish tends to have very few vowels
+ * 3. Repeating character patterns
+ * 4. Common keyboard patterns (asdf, qwer, zxcv)
+ * 
+ * @param {string} email - The full email address
+ * @returns {{ valid: boolean, reason?: string }}
+ */
+function detectGibberish(email) {
+  if (!email || !email.includes('@')) {
+    return { valid: false, reason: 'Invalid email format.' };
+  }
+
+  const username = email.split('@')[0].toLowerCase().replace(/[._\-+0-9]/g, '');
+  
+  // Skip check for very short usernames (e.g., "ab@gmail.com" is fine)
+  if (username.length < 5) {
+    return { valid: true };
+  }
+
+  const vowels = new Set(['a', 'e', 'i', 'o', 'u']);
+  const REJECT_MSG = 'This email address looks invalid. Please use your real email address.';
+  
+  // === Scoring system: each suspicious signal adds points ===
+  let spamScore = 0;
+
+  // 1. Vowel ratio analysis
+  const vowelCount = [...username].filter(c => vowels.has(c)).length;
+  const vowelRatio = vowelCount / username.length;
+  
+  if (vowelRatio < 0.15) {
+    return { valid: false, reason: REJECT_MSG }; // Extremely low — instant reject
+  } else if (vowelRatio < 0.25) {
+    spamScore += 2; // Very suspicious
+  } else if (vowelRatio < 0.35) {
+    spamScore += 1; // Somewhat suspicious
+  }
+
+  // 2. Consonant cluster analysis
+  const consonantClusters = username.match(/[^aeiou]{4,}/g) || [];
+  if (consonantClusters.some(c => c.length >= 5)) {
+    return { valid: false, reason: REJECT_MSG }; // Instant reject
+  } else if (consonantClusters.length >= 2) {
+    spamScore += 2;
+  } else if (consonantClusters.length === 1) {
+    spamScore += 1;
+  }
+
+  // 3. Keyboard mashing patterns
+  const keyboardPatterns = [
+    'qwer', 'wert', 'erty', 'rtyu', 'tyui', 'yuio', 'uiop',
+    'asdf', 'sdfg', 'dfgh', 'fghj', 'ghjk', 'hjkl',
+    'zxcv', 'xcvb', 'cvbn', 'vbnm',
+    'qaz', 'wsx', 'edc', 'rfv', 'tgb', 'yhn', 'ujm',
+    'aaa', 'bbb', 'ccc', 'ddd', 'eee', 'fff', 'ggg', 'hhh',
+    'iii', 'jjj', 'kkk', 'lll', 'mmm', 'nnn', 'ooo', 'ppp',
+    'qqq', 'rrr', 'sss', 'ttt', 'uuu', 'vvv', 'www', 'xxx',
+    'yyy', 'zzz', 'abcdef', 'abcd', 'bcdef',
+  ];
+  
+  if (keyboardPatterns.some(p => username.includes(p))) {
+    return { valid: false, reason: REJECT_MSG }; // Instant reject
+  }
+
+  // 4. Character diversity — gibberish uses many unique random chars
+  const uniqueChars = new Set([...username]).size;
+  const diversityRatio = uniqueChars / username.length;
+  
+  if (diversityRatio > 0.85 && vowelRatio < 0.35) {
+    spamScore += 2;
+  } else if (diversityRatio > 0.75 && vowelRatio < 0.3) {
+    spamScore += 1;
+  }
+
+  // 5. Bigram frequency analysis — are character pairs natural?
+  const commonBigrams = new Set([
+    'th', 'he', 'in', 'er', 'an', 'en', 'on', 'at', 'es', 'ed',
+    'is', 'it', 'or', 'ar', 'al', 'te', 'st', 'to', 'nt', 'ng',
+    'se', 'ha', 'as', 'ou', 'io', 'le', 'ne', 'de', 're', 'nd',
+    'sa', 'hi', 'sh', 'am', 'ma', 'ra', 'na', 'ka', 'ya', 'da',
+    'pa', 'la', 'ta', 'ri', 'ni', 'si', 'di', 'vi', 'ki', 'mi',
+    'ab', 'ad', 'ak', 'av', 'ay', 'bi', 'ch', 'el', 'ev', 'ga',
+    'ge', 'gi', 'go', 'gu', 'hu', 'il', 'im', 'ja', 'ji', 'jo',
+    'ju', 'ke', 'ko', 'ku', 'li', 'lo', 'lu', 'me', 'mo', 'mu',
+    'no', 'nu', 'oo', 'pe', 'pi', 'po', 'pr', 'pu', 'ro', 'ru',
+    'so', 'su', 'ti', 'tr', 'tu', 'un', 'up', 'ur', 'us', 'ut',
+    'va', 've', 'wa', 'we', 'wi', 'ye', 'yo', 'za',
+    'id', 'if', 'of', 'us', 'by', 'do', 'up',
+  ]);
+  
+  let commonBigramCount = 0;
+  for (let i = 0; i < username.length - 1; i++) {
+    if (commonBigrams.has(username[i] + username[i + 1])) {
+      commonBigramCount++;
+    }
+  }
+  
+  const bigramRatio = commonBigramCount / (username.length - 1);
+  if (bigramRatio < 0.15) {
+    spamScore += 3; // Very unnatural — strong signal
+  } else if (bigramRatio < 0.3) {
+    spamScore += 2; // Suspicious
+  } else if (bigramRatio < 0.4) {
+    spamScore += 1; // Mildly suspicious
+  }
+
+  // 6. Alternating consonant-vowel pattern check
+  // Real names tend to have natural alternation; gibberish has chaotic patterns
+  let alternations = 0;
+  for (let i = 0; i < username.length - 1; i++) {
+    const currIsVowel = vowels.has(username[i]);
+    const nextIsVowel = vowels.has(username[i + 1]);
+    if (currIsVowel !== nextIsVowel) alternations++;
+  }
+  const alternationRatio = alternations / (username.length - 1);
+  // Very low alternation with moderate vowels = gibberish with vowels sprinkled in
+  if (alternationRatio < 0.35 && username.length >= 7) {
+    spamScore += 1;
+  }
+
+  // === Final verdict ===
+  // Score >= 3 = gibberish, 0-2 = legitimate
+  if (spamScore >= 3) {
+    return { valid: false, reason: REJECT_MSG };
+  }
+
+  return { valid: true };
+}
+
+/**
+ * Validates form content (name, subject, message) to prevent spam and keyboard mashing.
+ */
+function validateContent({ name, subject, message }) {
+  if (name) {
+    const cleanName = name.trim();
+    if (cleanName.length < 2) {
+      return { valid: false, reason: 'Please enter a valid full name (at least 2 characters).' };
+    }
+    // Block single repeated characters like "aaaa"
+    if (/^(.)\1+$/i.test(cleanName)) {
+      return { valid: false, reason: 'Please enter a valid name.' };
+    }
+  }
+
+  if (message) {
+    const cleanMsg = message.trim();
+    if (cleanMsg.length < 10) {
+      return { valid: false, reason: 'Your message is too short. Please write at least 10 characters.' };
+    }
+    // Check if entire message is single continuous word of gibberish
+    if (!cleanMsg.includes(' ') && cleanMsg.length >= 8) {
+      const gCheck = detectGibberish(cleanMsg + '@gmail.com');
+      if (!gCheck.valid) {
+        return { valid: false, reason: 'Message content appears to be random text. Please write a meaningful message.' };
+      }
+    }
+    // Repeated character spam like "aaaaaaaaaaaaaaaaa"
+    if (/^(.)\1{4,}$/i.test(cleanMsg)) {
+      return { valid: false, reason: 'Invalid message content.' };
+    }
+  }
+
+  if (subject) {
+    const cleanSub = subject.trim();
+    if (!cleanSub.includes(' ') && cleanSub.length >= 5) {
+      const gCheck = detectGibberish(cleanSub + '@gmail.com');
+      if (!gCheck.valid) {
+        return { valid: false, reason: 'Subject appears to be random text. Please enter a valid subject.' };
+      }
+    }
+  }
+
+  return { valid: true };
+}
+
+module.exports = { 
+  validateEmailDomain, 
+  detectGibberish, 
+  validateContent, 
+  DISPOSABLE_EMAIL_DOMAINS, 
+  ALLOWED_EMAIL_DOMAINS 
+};
+

@@ -29,6 +29,10 @@ export default function ContactSection({ profile }) {
     success: false
   });
 
+  // Anti-bot: honeypot field (should remain empty) & form load timestamp
+  const [honeypot, setHoneypot] = useState('');
+  const [formLoadTime] = useState(Date.now());
+
   // Countdown timer for OTP resend
   const [countdown, setCountdown] = useState(0);
 
@@ -100,7 +104,11 @@ export default function ContactSection({ profile }) {
       const response = await fetch('/api/contact/send-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: formData.email })
+        body: JSON.stringify({ 
+          email: formData.email,
+          _hp_field: honeypot,
+          _ts: formLoadTime
+        })
       });
 
       const result = await response.json();
@@ -323,6 +331,18 @@ export default function ContactSection({ profile }) {
 
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               
+              {/* Honeypot field — invisible to humans, bots auto-fill it */}
+              <div style={{ position: 'absolute', left: '-9999px', opacity: 0, height: 0, overflow: 'hidden' }} aria-hidden="true">
+                <input
+                  type="text"
+                  name="_hp_field"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                />
+              </div>
+
               {/* Email field with verify button */}
               <div>
                 <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', color: 'var(--text-heading)', marginBottom: '6px' }}>

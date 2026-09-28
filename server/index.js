@@ -5,7 +5,9 @@ const mongoose = require('mongoose');
 const nodemailer = require('nodemailer');
 const rateLimit = require('express-rate-limit');
 const crypto = require('crypto');
-const { validateEmailDomain } = require('./emailValidator');
+const fs = require('fs');
+const path = require('path');
+const { validateEmailDomain, detectGibberish, validateContent } = require('./emailValidator');
 const initialData = require('./data/initialData.json');
 
 const app = express();
@@ -13,6 +15,55 @@ const PORT = process.env.PORT || 5000;
 
 app.use(cors());
 app.use(express.json());
+
+// Persistent Local File Log for Sent Emails (ensures 1 message per email even if MongoDB is offline)
+const CONTACT_LOG_FILE = path.join(__dirname, 'data', 'contact_logs.json');
+function getLocalContactLogs() {
+  try {
+    if (fs.existsSync(CONTACT_LOG_FILE)) {
+      const data = fs.readFileSync(CONTACT_LOG_FILE, 'utf-8');
+      return JSON.parse(data);
+    }
+  } catch (e) {
+    console.error('Error reading contact_logs.json:', e);
+  }
+  return [];
+}
+
+function saveLocalContactLog(email, name) {
+  try {
+    const logs = getLocalContactLogs();
+    logs.push({ email: email.toLowerCase().trim(), name, sentAt: new Date().toISOString() });
+    fs.writeFileSync(CONTACT_LOG_FILE, JSON.stringify(logs, null, 2), 'utf-8');
+  } catch (e) {
+    console.error('Error saving to contact_logs.json:', e);
+  }
+}
+
+async function hasEmailSent(email) {
+  const normEmail = email.toLowerCase().trim();
+  // 1. Check persistent file log
+  const logs = getLocalContactLogs();
+  if (logs.some(l => l.email === normEmail)) return true;
+  // 2. Check MongoDB if connected
+  if (isMongoConnected) {
+    const existing = await ContactLogModel.findOne({ email: normEmail });
+    if (existing) return true;
+  }
+  return false;
+}
+
+async function recordEmailSent(email, name) {
+  const normEmail = email.toLowerCase().trim();
+  saveLocalContactLog(normEmail, name);
+  if (isMongoConnected) {
+    try {
+      await ContactLogModel.create({ email: normEmail, name });
+    } catch (e) {
+      console.warn('MongoDB log insert warning:', e.message);
+    }
+  }
+}
 
 // General API Rate Limiter (Max 100 requests per 15 minutes per IP)
 const apiLimiter = rateLimit({
@@ -78,6 +129,7 @@ const ContactLogModel = mongoose.model('ContactLog', ContactLogSchema);
 
 // In-memory OTP store: { email: { otp, expiresAt, attempts } }
 const otpStore = new Map();
+
 
 
 // Attempt connection silently
@@ -234,7 +286,24 @@ const otpLimiter = rateLimit({
 // POST Send OTP to verify email before allowing contact message
 app.post('/api/contact/send-otp', otpLimiter, async (req, res) => {
   try {
-    const { email } = req.body;
+    const { email, _hp_field, _ts } = req.body;
+
+    // Honeypot check — this field should be empty (bots auto-fill hidden fields)
+    if (_hp_field) {
+      // Silently reject — don't give the spammer useful feedback
+      return res.status(200).json({ status: 'success', message: 'Verification code sent. Please check your inbox.' });
+    }
+
+    // Timing check — reject if form was submitted too fast (< 3 seconds)
+    if (_ts) {
+      const elapsed = Date.now() - Number(_ts);
+      if (elapsed < 3000) {
+        return res.status(429).json({
+          status: 'error',
+          message: 'Please take a moment before submitting. Try again in a few seconds.'
+        });
+      }
+    }
 
     if (!email) {
       return res.status(400).json({ status: 'error', message: 'Email is required.' });
@@ -251,15 +320,22 @@ app.post('/api/contact/send-otp', otpLimiter, async (req, res) => {
       });
     }
 
-    // Check if this email has already sent a message (only if MongoDB is connected)
-    if (isMongoConnected) {
-      const existing = await ContactLogModel.findOne({ email: normalizedEmail });
-      if (existing) {
-        return res.status(409).json({
-          status: 'error',
-          message: 'A message has already been sent from this email address. Only one message per email is allowed.'
-        });
-      }
+    // Detect gibberish/fake email usernames (e.g., hdifidsfhu@gmail.com)
+    const gibberishCheck = detectGibberish(normalizedEmail);
+    if (!gibberishCheck.valid) {
+      return res.status(403).json({
+        status: 'error',
+        message: gibberishCheck.reason
+      });
+    }
+
+    // Check if this email has already sent a message (persistent file + MongoDB)
+    const alreadySent = await hasEmailSent(normalizedEmail);
+    if (alreadySent) {
+      return res.status(409).json({
+        status: 'error',
+        message: 'A message has already been sent from this email address. Only one message per email is allowed.'
+      });
     }
 
     // Check if OTP was recently sent (prevent spamming the same email)
@@ -318,7 +394,7 @@ app.post('/api/contact/send-otp', otpLimiter, async (req, res) => {
   }
 });
 
-// POST Send Email via Nodemailer (SMTP) - Now requires OTP verification + one msg per email
+// POST Send Email via Nodemailer (SMTP) - Now requires OTP verification + one msg per email + content checks
 app.post('/api/contact', contactLimiter, async (req, res) => {
   try {
     const { name, email, subject, message, otp } = req.body;
@@ -339,7 +415,7 @@ app.post('/api/contact', contactLimiter, async (req, res) => {
 
     const normalizedEmail = email.toLowerCase().trim();
 
-    // Block disposable/temporary email domains
+    // 1. Block disposable/temporary email domains
     const emailCheck = validateEmailDomain(normalizedEmail);
     if (!emailCheck.valid) {
       return res.status(403).json({
@@ -348,7 +424,25 @@ app.post('/api/contact', contactLimiter, async (req, res) => {
       });
     }
 
-    // Verify OTP
+    // 2. Detect gibberish/fake email usernames
+    const gibberishCheck = detectGibberish(normalizedEmail);
+    if (!gibberishCheck.valid) {
+      return res.status(403).json({
+        status: 'error',
+        message: gibberishCheck.reason
+      });
+    }
+
+    // 3. Validate message content, subject, and name (prevent spam & keyboard mashing)
+    const contentCheck = validateContent({ name, subject, message });
+    if (!contentCheck.valid) {
+      return res.status(400).json({
+        status: 'error',
+        message: contentCheck.reason
+      });
+    }
+
+    // 4. Verify OTP
     const storedOtp = otpStore.get(normalizedEmail);
     if (!storedOtp) {
       return res.status(400).json({
@@ -385,15 +479,13 @@ app.post('/api/contact', contactLimiter, async (req, res) => {
     // OTP is valid — clean it up
     otpStore.delete(normalizedEmail);
 
-    // Check if this email has already sent a message
-    if (isMongoConnected) {
-      const existing = await ContactLogModel.findOne({ email: normalizedEmail });
-      if (existing) {
-        return res.status(409).json({
-          status: 'error',
-          message: 'A message has already been sent from this email address. Only one message per email is allowed.'
-        });
-      }
+    // 5. Check if this email has already sent a message
+    const alreadySent = await hasEmailSent(normalizedEmail);
+    if (alreadySent) {
+      return res.status(409).json({
+        status: 'error',
+        message: 'A message has already been sent from this email address. Only one message per email is allowed.'
+      });
     }
 
     const emailUser = process.env.EMAIL_USER;
@@ -433,10 +525,8 @@ app.post('/api/contact', contactLimiter, async (req, res) => {
 
     await transporter.sendMail(mailOptions);
 
-    // Log this email in MongoDB so it can't send again
-    if (isMongoConnected) {
-      await ContactLogModel.create({ email: normalizedEmail, name });
-    }
+    // 6. Log this email in persistent storage and MongoDB so it can never send again
+    await recordEmailSent(normalizedEmail, name);
 
     res.status(200).json({
       status: 'success',
