@@ -92,6 +92,25 @@ const contactLimiter = rateLimit({
 // Apply general rate limiting to all /api routes
 app.use('/api', apiLimiter);
 
+// Serve the built React client when a production build exists.
+const clientDistPath = path.join(__dirname, '..', 'client', 'dist');
+if (fs.existsSync(clientDistPath)) {
+  app.use(express.static(clientDistPath));
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api')) {
+      return next();
+    }
+    return res.sendFile(path.join(clientDistPath, 'index.html'));
+  });
+} else {
+  app.get('/', (req, res) => {
+    res.json({
+      status: 'success',
+      message: 'Portfolio front-end is not built yet. Run "npm run dev" from the project root or "npm run build" inside client/ to serve the app.'
+    });
+  });
+}
+
 // Load store cleanly
 function getLocalStore() {
   return initialData;
