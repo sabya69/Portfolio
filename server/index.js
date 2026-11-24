@@ -164,8 +164,13 @@ if (process.env.MONGO_URI) {
         console.log('🌱 Seeded initial projects into MongoDB!');
       } else {
         for (const proj of seedData.projects) {
-          if (proj.id && proj.images) {
-            await ProjectModel.updateOne({ id: proj.id }, { $set: { images: proj.images, live: proj.live } });
+          if (proj.id) {
+            const exists = await ProjectModel.exists({ id: proj.id });
+            if (!exists) {
+              await ProjectModel.create(proj);
+            } else if (proj.images) {
+              await ProjectModel.updateOne({ id: proj.id }, { $set: { images: proj.images, live: proj.live } });
+            }
           }
         }
       }
@@ -557,6 +562,156 @@ app.post('/api/contact', contactLimiter, async (req, res) => {
       status: 'error',
       message: err.message || 'Failed to send email. Please check server SMTP configuration.'
     });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Call booking (chatbot)
+// ---------------------------------------------------------------------------
+const CALL_SLOTS = ['10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00']; // IST
+const BOOKING_DAYS_AHEAD = 14;
+const OWNER_WHATSAPP = (process.env.OWNER_WHATSAPP || '+916009671358').replace(/[^\d+]/g, '');
+
+const BookingSchema = new mongoose.Schema({
+  name: String,
+  phone: String,
+  topic: String,
+  note: String,
+  date: String, // YYYY-MM-DD (IST)
+  time: String, // HH:mm (IST)
+  createdAt: { type: Date, default: Date.now }
+});
+const BookingModel = mongoose.models.Booking || mongoose.model('Booking', BookingSchema);
+const memoryBookings = [];
+
+const bookLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { status: 'error', message: 'Too many booking requests from this IP. Please try again later or message me on WhatsApp.' }
+});
+
+function istNow() {
+  return new Date(Date.now() + 5.5 * 60 * 60 * 1000); // read with getUTC* to get IST wall-clock
+}
+function istDateString(d) {
+  return d.toISOString().slice(0, 10);
+}
+
+async function getBookedTimes(date) {
+  const times = new Set(memoryBookings.filter((b) => b.date === date).map((b) => b.time));
+  if (isMongoConnected) {
+    try {
+      const rows = await BookingModel.find({ date }).select('time -_id').lean();
+      rows.forEach((r) => times.add(r.time));
+    } catch (e) {
+      console.warn('Booking lookup warning:', e.message);
+    }
+  }
+  return [...times];
+}
+
+function validateBookingDate(date, time) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return 'Invalid date.';
+  if (!CALL_SLOTS.includes(time)) return 'Invalid time slot.';
+  const now = istNow();
+  const today = istDateString(now);
+  const max = istDateString(new Date(now.getTime() + BOOKING_DAYS_AHEAD * 86400000));
+  if (date < today || date > max) return `Please pick a date within the next ${BOOKING_DAYS_AHEAD} days.`;
+  if (date === today) {
+    const [h, m] = time.split(':').map(Number);
+    const nowMinutes = now.getUTCHours() * 60 + now.getUTCMinutes();
+    if (h * 60 + m < nowMinutes + 30) return 'That time has already passed. Please pick a later slot.';
+  }
+  return null;
+}
+
+async function sendWhatsAppNotification(text) {
+  const sid = process.env.TWILIO_ACCOUNT_SID;
+  const token = process.env.TWILIO_AUTH_TOKEN;
+  const from = process.env.TWILIO_WHATSAPP_FROM; // e.g. +14155238886 (Twilio sandbox)
+  if (!sid || !token || !from) return false;
+  try {
+    const body = new URLSearchParams({ From: `whatsapp:${from}`, To: `whatsapp:${OWNER_WHATSAPP}`, Body: text });
+    const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {
+      method: 'POST',
+      headers: {
+        Authorization: 'Basic ' + Buffer.from(`${sid}:${token}`).toString('base64'),
+        'Content-Type': 'application/x-www-form-urlencoded'
+      },
+      body
+    });
+    if (!r.ok) console.warn('Twilio WhatsApp error:', r.status, await r.text());
+    return r.ok;
+  } catch (e) {
+    console.warn('Twilio WhatsApp exception:', e.message);
+    return false;
+  }
+}
+
+app.get('/api/book-call/slots', async (req, res) => {
+  const date = String(req.query.date || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return res.status(400).json({ status: 'error', message: 'Invalid date.' });
+  res.json({ status: 'success', slots: CALL_SLOTS, booked: await getBookedTimes(date) });
+});
+
+app.post('/api/book-call', bookLimiter, async (req, res) => {
+  try {
+    const clean = (v, max) => String(v || '').replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, max);
+    const name = clean(req.body.name, 60);
+    const phone = clean(req.body.phone, 20);
+    const topic = clean(req.body.topic, 80) || 'Just a chat';
+    const note = clean(req.body.note, 300);
+    const date = clean(req.body.date, 10);
+    const time = clean(req.body.time, 5);
+
+    if (name.length < 2) return res.status(400).json({ status: 'error', message: 'Please enter your name.' });
+    const digits = phone.replace(/\D/g, '');
+    if (digits.length < 8 || digits.length > 15) {
+      return res.status(400).json({ status: 'error', message: 'Please enter a valid WhatsApp number.' });
+    }
+    const dateError = validateBookingDate(date, time);
+    if (dateError) return res.status(400).json({ status: 'error', message: dateError });
+
+    const booked = await getBookedTimes(date);
+    if (booked.includes(time)) {
+      return res.status(409).json({ status: 'error', message: 'Sorry, that slot was just taken. Please pick another time.' });
+    }
+
+    const booking = { name, phone, topic, note, date, time };
+    memoryBookings.push(booking);
+    if (isMongoConnected) {
+      try { await BookingModel.create(booking); } catch (e) { console.warn('Booking save warning:', e.message); }
+    }
+
+    const summary =
+      `📞 New call request\n` +
+      `Name: ${name}\nWhatsApp: ${phone}\nTopic: ${topic}\n` +
+      `When: ${date} at ${time} IST` + (note ? `\nNote: ${note}` : '');
+
+    const notified = { whatsapp: false, email: false };
+    notified.whatsapp = await sendWhatsAppNotification(summary);
+
+    const transporter = createTransporter();
+    if (transporter) {
+      try {
+        await transporter.sendMail({
+          from: `"Sabyasachi Portfolio" <${process.env.EMAIL_USER}>`,
+          to: process.env.NOTIFICATION_EMAIL || process.env.EMAIL_USER,
+          subject: `Call request from ${name} — ${date} ${time} IST`,
+          text: summary
+        });
+        notified.email = true;
+      } catch (e) {
+        console.warn('Booking email warning:', e.message);
+      }
+    }
+
+    res.json({ status: 'success', message: 'Call request received.', notified, booking: { date, time } });
+  } catch (err) {
+    console.error('Booking error:', err);
+    res.status(500).json({ status: 'error', message: 'Could not save your booking. Please message me on WhatsApp instead.' });
   }
 });
 

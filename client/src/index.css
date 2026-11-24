@@ -98,6 +98,12 @@ body {
 }
 
 .pill-tag-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 9999px;
+  font-size: 0.82rem;
   background: var(--primary-light);
   border: 1px solid rgba(82, 113, 255, 0.25);
   color: var(--primary);

@@ -225,5 +225,41 @@ export const fallbackProjects = [
       "Designed and developed the official website for the CoRE Lab at IIT Guwahati, showcasing lab research, publications, and team members with a clean, responsive layout.",
       "Deployed the site on Vercel with a maintainable structure for the lab to update content going forward."
     ]
+  },
+  {
+      id: "proj-7",
+      title: "Proctoring system for Online Exams",
+      category: "AI/ML & Computer Vision",
+      techStack: [
+          "Python",
+          "OpenCV",
+          "YOLOv8",
+          "React",
+          "Node.js",
+          "Express.js",
+          "MongoDB",
+          "Vercel"
+      ],
+      github: "https://github.com/sabya69/Quiz_tutan_sir",
+      live: "https://quiz-two-gold.vercel.app/",
+      featured: false,
+      images: [
+          {
+              url: "/assets/Quiz/Quiz1.png",
+              caption: "Proctoring System for Online Exams — Dashboard"
+          },
+          {
+              url: "/assets/Quiz/Quiz2.png",
+              caption: "Proctoring System for Online Exams — Exam Interface"
+          },
+          {
+              url: "/assets/Quiz/Quiz3.png",
+              caption: "Proctoring System for Online Exams — Proctoring Alerts"
+          }
+      ],
+      highlights: [
+          "Developed a proctoring system for online exams using computer vision and deep learning techniques to monitor and detect suspicious activities during the exam.",
+          "Implemented real-time face detection, gaze tracking, and anomaly detection using YOLOv8 and OpenCV, integrated with a React front-end and Node.js back-end for seamless user experience."
+      ]
   }
 ];
