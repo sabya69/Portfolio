@@ -110,7 +110,7 @@ function smartReply(text, ctx) {
 
   if (has(/\b(experience|intern|internship|worked|iit|meity|research)\b/) && !has(/\b(open|hire|available|looking)\b/)) {
     const lines = experience.map((e) => `${e.role} at ${e.organization} (${e.period})`);
-    return { text: lines.join('\n') || 'Research internship at IIT Guwahati and summer internship at MeitY.', links: [{ label: 'View experience', href: '#experience' }] };
+    return { text: lines.join('\n') || 'ML internship at Smart Eye (current), research internship at IIT Guwahati and summer internship at MeitY.', links: [{ label: 'View experience', href: '#experience' }] };
   }
 
   if (has(/\b(education|study|college|university|degree|b\.?tech|cgpa|sgpa)\b/) && education[0])

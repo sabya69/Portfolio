@@ -78,7 +78,7 @@ MONGO_URI=mongodb+srv://<username>:<password>@cluster.mongodb.net/sabyasachi_por
 
 - `GET /api/profile` - Fetch profile summary & details
 - `GET /api/skills` - Fetch categorized technical skills
-- `GET /api/experience` - Fetch IIT Guwahati & MeitY internships
+- `GET /api/experience` - Fetch Smart Eye, IIT Guwahati & MeitY internships
 - `GET /api/education` - Fetch academic history
 - `GET /api/projects` - Fetch project list (supports `?category=AI/ML`)
 - `POST /api/projects` - Add a new project dynamically

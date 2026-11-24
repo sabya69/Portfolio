@@ -64,6 +64,20 @@ export const fallbackSkillCategories = [
 
 export const fallbackExperience = [
   {
+    id: "exp-0",
+    role: "ML Intern",
+    organization: "Smart Eye (SmartEye3i Technologies Pvt. Ltd.)",
+    companyUrl: "https://smarteye3i.com/",
+    current: true,
+    period: "Sep 2026 – Present",
+    location: "India",
+    highlights: [
+      "Working on the machine learning team at Smart Eye, an assistive-technology startup building PathPal, an AI-enabled smart eye that helps visually impaired people with mobility, navigation and reading.",
+      "Contributing to the development and optimization of computer vision and deep learning models that support real-time situational awareness for visually impaired users.",
+      "Applying edge-AI experience from my IIT Guwahati research internship to run efficient, low-latency inference on resource-constrained embedded hardware."
+    ]
+  },
+  {
     id: "exp-1",
     role: "Research Intern",
     organization: "Indian Institute of Technology Guwahati",

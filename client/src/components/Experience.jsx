@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calendar, MapPin, ExternalLink, Github, CheckCircle } from 'lucide-react';
+import { Calendar, MapPin, ExternalLink, Github, CheckCircle, Globe } from 'lucide-react';
 
 export default function Experience({ experience }) {
   if (!experience || experience.length === 0) return null;
@@ -14,7 +14,7 @@ export default function Experience({ experience }) {
             Internship <span style={{ color: 'var(--primary)' }}>Experience</span>
           </h2>
           <p className="section-subtitle">
-            Hands-on research and engineering experience at premiere national research labs and central government ministries.
+            Hands-on research and engineering experience across an AI startup, a premier national research institute and a central government ministry.
           </p>
         </div>
 
@@ -44,13 +44,13 @@ export default function Experience({ experience }) {
                 width: '16px',
                 height: '16px',
                 borderRadius: '50%',
-                background: '#ffffff',
-                border: '3px solid var(--primary)',
-                boxShadow: '0 0 0 4px #f2f6fc'
+                background: exp.current ? 'var(--accent-emerald)' : '#ffffff',
+                border: exp.current ? '3px solid #ffffff' : '3px solid var(--primary)',
+                boxShadow: exp.current ? '0 0 0 4px rgba(16, 185, 129, 0.25)' : '0 0 0 4px #f2f6fc'
               }}></div>
 
               {/* Card */}
-              <div className="card" style={{ padding: '32px', background: '#ffffff' }}>
+              <div className="card" style={{ padding: '32px', background: '#ffffff', ...(exp.current ? { borderColor: 'rgba(16, 185, 129, 0.45)' } : {}) }}>
                 
                 <div style={{
                   display: 'flex',
@@ -61,11 +61,34 @@ export default function Experience({ experience }) {
                   marginBottom: '16px'
                 }}>
                   <div>
-                    <h3 style={{ fontSize: '1.3rem', fontWeight: '800', color: 'var(--text-heading)', marginBottom: '2px' }}>
-                      {exp.role}
-                    </h3>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '2px' }}>
+                      <h3 style={{ fontSize: '1.3rem', fontWeight: '800', color: 'var(--text-heading)', margin: 0 }}>
+                        {exp.role}
+                      </h3>
+                      {exp.current && (
+                        <span style={{
+                          display: 'inline-flex', alignItems: 'center', gap: '6px',
+                          padding: '3px 10px', borderRadius: '9999px',
+                          fontSize: '0.72rem', fontWeight: '700', letterSpacing: '0.04em',
+                          color: '#047857', background: 'rgba(16, 185, 129, 0.12)',
+                          border: '1px solid rgba(16, 185, 129, 0.35)'
+                        }}>
+                          <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: 'var(--accent-emerald)' }}></span>
+                          CURRENTLY WORKING
+                        </span>
+                      )}
+                    </div>
                     <h4 style={{ fontSize: '1.08rem', fontWeight: '700', color: 'var(--primary)' }}>
-                      {exp.organization}
+                      {exp.companyUrl ? (
+                        <a
+                          href={exp.companyUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{ color: 'inherit', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                        >
+                          {exp.organization} <ExternalLink size={14} />
+                        </a>
+                      ) : exp.organization}
                     </h4>
                   </div>
 
@@ -100,18 +123,31 @@ export default function Experience({ experience }) {
                   ))}
                 </ul>
 
-                {/* Repository Link */}
-                {exp.github && (
+                {/* Links */}
+                {(exp.github || exp.companyUrl) && (
                   <div style={{ borderTop: '1px solid #f0f5ff', paddingTop: '16px', display: 'flex', justifyContent: 'flex-end', gap: '10px', flexWrap: 'wrap' }}>
-                    <a
-                      href={exp.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-secondary"
-                      style={{ padding: '8px 16px', fontSize: '0.85rem' }}
-                    >
-                      <Github size={15} /> Code Repository <ExternalLink size={14} />
-                    </a>
+                    {exp.companyUrl && (
+                      <a
+                        href={exp.companyUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-secondary"
+                        style={{ padding: '8px 16px', fontSize: '0.85rem' }}
+                      >
+                        <Globe size={15} /> Visit Company <ExternalLink size={14} />
+                      </a>
+                    )}
+                    {exp.github && (
+                      <a
+                        href={exp.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-secondary"
+                        style={{ padding: '8px 16px', fontSize: '0.85rem' }}
+                      >
+                        <Github size={15} /> Code Repository <ExternalLink size={14} />
+                      </a>
+                    )}
                   </div>
                 )}
 

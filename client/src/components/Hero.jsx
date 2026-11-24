@@ -51,7 +51,7 @@ export default function Hero({ profile, onOpenTerminal }) {
               marginBottom: '32px',
               maxWidth: '540px'
             }}>
-              Hands-on research experience at <strong style={{ color: 'var(--text-heading)' }}>IIT Guwahati</strong> (YOLOv8 Edge Computer Vision on Raspberry Pi) and <strong style={{ color: 'var(--text-heading)' }}>MeitY</strong> (Multi-threaded Web Crawler in Flask/MongoDB). Passionate about scalable web platforms and algorithmic software engineering.
+              Currently an <strong style={{ color: 'var(--text-heading)' }}>ML Intern at Smart Eye</strong>, with prior research experience at <strong style={{ color: 'var(--text-heading)' }}>IIT Guwahati</strong> (YOLOv8 Edge Computer Vision on Raspberry Pi) and <strong style={{ color: 'var(--text-heading)' }}>MeitY</strong> (Multi-threaded Web Crawler in Flask/MongoDB). Passionate about scalable web platforms and algorithmic software engineering.
             </p>
 
             {/* Quick Meta Location & Academic Badge */}
