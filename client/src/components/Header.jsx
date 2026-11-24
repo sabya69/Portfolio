@@ -4,6 +4,7 @@ import { Terminal, Menu, X } from 'lucide-react';
 export default function Header({ onOpenTerminal }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeId, setActiveId] = useState('');
 
   useEffect(() => {
     const handleScroll = () => {
@@ -23,12 +24,26 @@ export default function Header({ onOpenTerminal }) {
     { name: 'Contact', href: '#contact' }
   ];
 
+  // Highlight the nav link of the section currently in view
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActiveId(entry.target.id);
+        });
+      },
+      { rootMargin: '-40% 0px -55% 0px' }
+    );
+    navLinks.forEach((l) => {
+      const el = document.getElementById(l.href.slice(1));
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 ${
-      scrolled 
-        ? 'bg-white/85 backdrop-blur-md border-b border-[#e2eaf4] py-3 shadow-xs' 
-        : 'bg-transparent py-4'
-    }`}>
+    <header className={`site-header ${scrolled ? 'scrolled' : ''}`}>
       <div className="container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         
         {/* Brand Logo */}
@@ -63,15 +78,7 @@ export default function Header({ onOpenTerminal }) {
             <a
               key={link.name}
               href={link.href}
-              style={{
-                color: '#5e6e82',
-                textDecoration: 'none',
-                fontWeight: '600',
-                fontSize: '0.94rem',
-                transition: 'color 0.15s ease'
-              }}
-              onMouseEnter={(e) => e.target.style.color = '#5271ff'}
-              onMouseLeave={(e) => e.target.style.color = '#5e6e82'}
+              className={`nav-link ${activeId === link.href.slice(1) ? 'active' : ''}`}
             >
               {link.name}
             </a>

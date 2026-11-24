@@ -18,6 +18,14 @@ export default function Hero({ profile, onOpenTerminal }) {
           {/* Left Column: Headline & Intro */}
           <div>
             
+            {/* Live status chip */}
+            <div>
+              <span className="status-chip">
+                <span className="dot"></span>
+                Currently ML Intern at Smart Eye
+              </span>
+            </div>
+
             {/* Top Category Badge (Matching reference image uppercase blue header) */}
             <span className="category-badge">
               FULL-STACK SOFTWARE & AI RESEARCH PORTFOLIO
@@ -31,7 +39,7 @@ export default function Hero({ profile, onOpenTerminal }) {
               color: 'var(--text-heading)',
               letterSpacing: '-0.03em'
             }}>
-              Engineering <span style={{ color: 'var(--primary)' }}>Impactful</span> Software & AI Systems
+              Engineering <span className="hero-gradient-text">Impactful</span> Software & AI Systems
             </h1>
 
             <h2 style={{

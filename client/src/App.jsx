@@ -69,6 +69,29 @@ export default function App() {
     fetchPortfolioData();
   }, []);
 
+  // Gentle fade-up reveal for sections as they scroll into view
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-view');
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.06, rootMargin: '0px 0px -40px 0px' }
+    );
+    document.querySelectorAll('main section').forEach((el) => {
+      if (el.id === 'hero') return;
+      el.classList.add('reveal');
+      io.observe(el);
+    });
+    return () => io.disconnect();
+  }, []);
+
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       
