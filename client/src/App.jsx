@@ -9,6 +9,7 @@ import ResumeSection from './components/ResumeSection.jsx';
 import ContactSection from './components/ContactSection.jsx';
 import Footer from './components/Footer.jsx';
 import TerminalDrawer from './components/TerminalDrawer.jsx';
+import ChatWidget from './components/ChatWidget.jsx';
 
 import {
   fallbackProfile,
@@ -92,6 +93,9 @@ export default function App() {
 
       {/* Footer */}
       <Footer profile={profile} />
+
+      {/* Static chat widget */}
+      <ChatWidget profile={profile} />
 
       {/* Developer Terminal Drawer */}
       <TerminalDrawer

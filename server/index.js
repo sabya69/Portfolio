@@ -164,8 +164,13 @@ if (process.env.MONGO_URI) {
         console.log('🌱 Seeded initial projects into MongoDB!');
       } else {
         for (const proj of seedData.projects) {
-          if (proj.id && proj.images) {
-            await ProjectModel.updateOne({ id: proj.id }, { $set: { images: proj.images, live: proj.live } });
+          if (proj.id) {
+            const exists = await ProjectModel.exists({ id: proj.id });
+            if (!exists) {
+              await ProjectModel.create(proj);
+            } else if (proj.images) {
+              await ProjectModel.updateOne({ id: proj.id }, { $set: { images: proj.images, live: proj.live } });
+            }
           }
         }
       }
