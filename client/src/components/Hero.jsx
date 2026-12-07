@@ -5,9 +5,9 @@ import './Hero.css';
 // Each callout: heading (handwritten), detail pill, and the text it swaps to when tapped.
 const NOTES = [
   { id: 'n1', cls: 'sk-n1', title: 'Full-Stack Developer', pill: 'React · Node · MongoDB', alt: 'Express · Socket.io · REST APIs' },
-  { id: 'n2', cls: 'sk-n2', title: 'ML Intern', pill: 'Smart Eye · computer vision', alt: 'Currently shipping ML features' },
-  { id: 'n3', cls: 'sk-n3', title: 'Edge AI Researcher', pill: 'IIT Guwahati · YOLOv8 · Pi', alt: 'Quantized models on Raspberry Pi' },
-  { id: 'n4', cls: 'sk-n4', title: 'Data Engineer', pill: 'MeitY · Flask · MongoDB', alt: 'Multi-threaded web crawler' },
+  { id: 'n2', cls: 'sk-n2', title: 'ML Intern', pill: 'Smart Eye · vision', alt: 'YOLOv8 · OpenCV · Edge AI' },
+  { id: 'n3', cls: 'sk-n3', title: 'Football', pill: 'off the clock', alt: 'edit this line' },
+  { id: 'n4', cls: 'sk-n4', title: 'Stay Fit', pill: 'strength · routine', alt: 'edit this line' },
 ];
 
 export default function Hero({ profile, onOpenTerminal }) {
@@ -63,24 +63,49 @@ export default function Hero({ profile, onOpenTerminal }) {
               </filter>
             </svg>
 
-            {/* PLACEHOLDER doodle: replace this <svg> with your own line-art illustration */}
-            <svg className="sk-art" viewBox="0 0 400 440" role="img" aria-label="Sketch of a developer desk with laptop, rocket and coffee">
-              <g className="sk-rocket">
-                <path className="sk-line o" d="M70 120 c-18 -26 -18 -58 0 -84 c18 26 18 58 0 84z" />
-                <circle className="sk-line o" cx="70" cy="70" r="7" />
-                <path className="sk-line o" d="M52 100 l-14 20 l20 -6 M88 100 l14 20 l-20 -6" />
+            {/* Illustration: developer on the floor with laptop, football and dumbbell.
+                Swap this <svg> for your own artwork any time. */}
+            <svg className="sk-art" viewBox="0 0 400 440" role="img" aria-label="Sketch of a developer sitting with a laptop, a football and a dumbbell beside him">
+              <ellipse className="sk-line" cx="200" cy="404" rx="95" ry="7" strokeDasharray="2 10" />
+              <g transform="translate(0,60)">
+                {/* head, hair, glasses */}
+                <circle className="sk-line" cx="190" cy="120" r="30" />
+                <path className="sk-line" d="M161 112 C158 80 198 70 216 90 C224 99 221 108 219 112 M172 98 q10 -8 24 -8" />
+                <circle className="sk-line b" cx="208" cy="121" r="8" />
+                <path className="sk-line" d="M216 120 l5 -2 M221 124 l5 6 h-5 M176 124 q-6 4 0 10 M182 148 v14 M200 148 v14" />
+                {/* torso */}
+                <path className="sk-line" d="M174 160 C160 195 156 235 166 264 H236 C240 230 230 190 206 160" />
+                {/* arms to laptop */}
+                <path className="sk-line" d="M204 168 C240 176 246 206 252 226 L292 244" />
+                <path className="sk-line" d="M186 172 C212 192 226 216 244 238 L280 252" />
+                {/* crossed legs */}
+                <path className="sk-line" d="M166 264 C190 290 240 300 290 296 M290 296 C276 332 200 342 150 332" />
+                <path className="sk-line" d="M236 264 C264 292 270 320 232 336 M150 332 q-16 -4 -10 -20 q10 -10 26 -2" />
+                {/* laptop (back of lid facing us) */}
+                <path className="sk-line" d="M262 278 L352 280 L360 294 L254 294 Z" />
+                <path className="sk-line o" d="M310 280 L322 224 L372 228 L360 280 Z" />
+                <circle className="sk-line o" cx="343" cy="254" r="5" />
               </g>
-              <path className="sk-line" d="M120 330 l22 -130 h170 l22 130 z" />
-              <path className="sk-line" d="M96 330 h340 l-12 22 h-316 z" />
-              <path className="sk-line b" d="M170 230 l20 -6 M170 252 l60 -8 M170 274 l40 -4" />
-              <path className="sk-line" d="M150 352 l-10 70 M400 352 l10 70" />
-              <path className="sk-line" d="M330 300 h36 l-4 34 h-28 z M366 308 q14 2 0 18" />
+              {/* football */}
+              <circle className="sk-line" cx="345" cy="390" r="26" />
+              <path className="sk-line" d="M345 381 L353.6 387.2 L350.3 397.3 L339.7 397.3 L336.4 387.2 Z M345 381 V364 M353.6 387.2 L369.7 382 M350.3 397.3 L360.3 411 M339.7 397.3 L329.7 411 M336.4 387.2 L320.3 382" />
+              {/* dumbbell */}
+              <g transform="translate(10,0)">
+                <rect className="sk-line o" x="10" y="370" width="12" height="44" rx="4" />
+                <rect className="sk-line o" x="22" y="378" width="9" height="28" rx="3" />
+                <path className="sk-line o" d="M31 392 H79" />
+                <rect className="sk-line o" x="79" y="378" width="9" height="28" rx="3" />
+                <rect className="sk-line o" x="88" y="370" width="12" height="44" rx="4" />
+              </g>
+              {/* floor */}
+              <path className="sk-line" d="M10 418 H390" />
             </svg>
 
             <svg className="sk-arrows" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-              <path className="a1" d="M22 16 C 22 22, 24 28, 28 33" />
-              <path className="a2" d="M84 32 C 74 32, 68 36, 64 42" />
-              <path className="a3" d="M82 80 C 74 80, 68 76, 62 72" />
+              <path className="a1" d="M20 14 C22 28 32 38 44 42" />
+              <path className="a2" d="M84 36 C80 44 76 50 73 56" />
+              <path className="a3" d="M86 80 C82 81 79 79 77 76" />
+              <path className="a4" d="M14 80 C17 80 21 78 24 76" />
             </svg>
 
             {NOTES.map((n) => (
