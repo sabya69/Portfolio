@@ -10,6 +10,7 @@ import ContactSection from './components/ContactSection.jsx';
 import Footer from './components/Footer.jsx';
 import TerminalDrawer from './components/TerminalDrawer.jsx';
 import ChatWidget from './components/ChatWidget.jsx';
+import Mascot from './components/Mascot.jsx';
 
 import {
   fallbackProfile,
@@ -119,6 +120,9 @@ export default function App() {
 
       {/* Static chat widget */}
       <ChatWidget profile={profile} projects={projects} skillCategories={skillCategories} experience={experience} education={education} />
+
+      {/* Cartoon mascot that follows the cursor */}
+      <Mascot />
 
       {/* Developer Terminal Drawer */}
       <TerminalDrawer
