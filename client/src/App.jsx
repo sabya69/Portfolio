@@ -3,6 +3,7 @@ import Header from './components/Header.jsx';
 import Hero from './components/Hero.jsx';
 import Skills from './components/Skills.jsx';
 import Experience from './components/Experience.jsx';
+import IdCards from './components/IdCards.jsx';
 import Projects from './components/Projects.jsx';
 import GithubSection from './components/GithubSection.jsx';
 import ResumeSection from './components/ResumeSection.jsx';
@@ -104,6 +105,7 @@ export default function App() {
         <Hero profile={profile} onOpenTerminal={() => setIsTerminalOpen(true)} />
         <Skills skillCategories={skillCategories} />
         <Experience experience={experience} />
+        <IdCards profile={profile} />
         <Projects projects={projects} />
         <GithubSection profile={profile} />
         <ResumeSection

@@ -7,12 +7,13 @@ const TOUR = [
   { id: 'hero',       msg: "Hi, I'm your guide! 👋 This is the About section." },
   { id: 'skills',     msg: "Now you're in Skills 🛠️ the tools Sabyasachi works with." },
   { id: 'experience', msg: 'This is Experience 💼 internships and research work.' },
+  { id: 'idcards',    msg: 'ID badges 🪪 click a card to flip it and see the stack.' },
   { id: 'projects',   msg: "Now it's the Projects part 🚀 pick one to preview it." },
   { id: 'github',     msg: 'GitHub Streak 🔥 how consistently he codes.' },
   { id: 'resume',     msg: 'Resume 📄 take a look, or download it.' },
   { id: 'contact',    msg: "Contact ✉️ say hello, he'd love to hear from you!" },
 ];
-const SORRY = 'Hello';
+const SORRY = 'Sorry sir, I will not disturb you 🙏';
 const SHOW_MS = 4500; // how long a guide line stays on screen
 
 export default function Mascot() {
