@@ -1,51 +1,27 @@
-/* Mascot: cartoon boy that follows the cursor */
-.mc{position:fixed;left:0;top:0;width:72px;height:144px;z-index:900;cursor:default;will-change:transform;user-select:none}
-.mc.touch{left:8px;top:auto;bottom:12px;transform:none;cursor:pointer}
-.mc-flip{width:100%;height:100%;transition:transform .2s}
-.mc[data-face="-1"] .mc-flip{transform:scaleX(-1)}
-.mc-svg{width:100%;height:100%;display:block;overflow:visible}
+/* Mascot: tour-guide (boy + dog), fixed on the left edge, slides vertically with the page scroll */
+.mc{position:fixed;left:max(8px,calc(50vw - 720px));top:0;width:160px;z-index:900;cursor:default;will-change:transform;user-select:none}
+.mc-flip{width:100%;transform-origin:50% 100%}
+.mc-img{width:100%;height:auto;display:block;pointer-events:none;-webkit-user-drag:none}
+@media (max-width:1500px){.mc{width:120px}}
+@media (max-width:1100px){.mc{display:none}}
 
-/* drawing */
-.mc-svg *{stroke:#1a1a1a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.mc-shadow{fill:rgba(24,33,53,.12);stroke:none}
-.mc .pants{fill:#1a1a1a}
-.mc .shoe{fill:#fff}
-.mc .jersey{fill:#fff}
-.mc .collar{fill:none;stroke:#1b2a5c;stroke-width:4.5}
-.mc .cuff{fill:none;stroke:#c8a24a;stroke-width:4.5}
-.mc .stripe{fill:none;stroke:#1b2a5c;stroke-width:3}
-.mc .badge{fill:#c8a24a;stroke:#1b2a5c;stroke-width:2}
-.mc .skin{fill:#f3cfae}
-.mc .hair{fill:#1a1a1a}
-.mc .eye{fill:#1a1a1a;stroke:none}
-.mc .cheek{fill:#ff9a8a;stroke:none;opacity:.55}
-.mc .mouth{fill:#fff}
-.mc .arm-ink{fill:none;stroke-width:11}
-.mc .arm-skin{fill:none;stroke:#f3cfae;stroke-width:5.5}
-.mc .paper{fill:#fff}
-.mc .ln{fill:none;stroke-width:2;stroke:#8a8a8a}
-.mc .stamp{fill:#ff6b35;stroke:none}
+/* walking: a little sway + hop while he moves or you scroll */
+.mc.walking .mc-flip{animation:mc-walk .45s ease-in-out infinite alternate}
+@keyframes mc-walk{from{transform:rotate(-2deg) translateY(0)}to{transform:rotate(2deg) translateY(-6px)}}
 
-/* walking: legs swing from the hip, body bobs */
-.mc-leg{transform-box:fill-box;transform-origin:50% 0}
-.mc-body{transform-box:fill-box;transform-origin:50% 100%}
-.mc.walking .mc-leg.l{animation:mc-step .42s ease-in-out infinite alternate}
-.mc.walking .mc-leg.r{animation:mc-step .42s ease-in-out infinite alternate-reverse}
-.mc.walking .mc-body{animation:mc-bob .21s ease-in-out infinite alternate}
-@keyframes mc-step{from{transform:rotate(16deg)}to{transform:rotate(-16deg)}}
-@keyframes mc-bob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
-
-/* dialogue bubble */
-.mc-bubble{position:absolute;left:50%;bottom:calc(100% + 6px);width:max-content;max-width:200px;padding:8px 14px;
+/* dialogue bubble (above him; below him when he is near the top of the screen) */
+.mc-bubble{position:absolute;left:50%;bottom:calc(100% + 6px);width:max-content;max-width:230px;padding:8px 14px;
   background:#fff;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:16px;
   font:700 1.15rem/1.15 'Caveat',cursive;text-align:center;pointer-events:none;
   opacity:0;transform:translateX(calc(-50% + var(--shift,0px))) translateY(6px) scale(.9);
   transition:opacity .18s,transform .18s;box-shadow:0 6px 18px rgba(24,33,53,.15)}
 .mc-bubble::after{content:"";position:absolute;top:100%;left:calc(50% - var(--shift,0px));width:12px;height:12px;background:#fff;
   border-right:2px solid #1a1a1a;border-bottom:2px solid #1a1a1a;transform:translate(-50%,-6px) rotate(45deg)}
+.mc[data-pos="below"] .mc-bubble{bottom:auto;top:calc(100% + 6px)}
+.mc[data-pos="below"] .mc-bubble::after{top:auto;bottom:100%;border:0;border-left:2px solid #1a1a1a;border-top:2px solid #1a1a1a;transform:translate(-50%,6px) rotate(45deg)}
 .mc.talking .mc-bubble{opacity:1;transform:translateX(calc(-50% + var(--shift,0px))) translateY(0) scale(1)}
 
 @media (prefers-reduced-motion:reduce){
-  .mc.walking .mc-leg,.mc.walking .mc-body{animation:none}
-  .mc-bubble,.mc-flip{transition:none}
+  .mc.walking .mc-flip{animation:none}
+  .mc-bubble{transition:none}
 }
