@@ -2,8 +2,10 @@
 .sk-hero{position:relative;padding:clamp(95px,11vw,125px) 0 70px;overflow:hidden}
 .sk-hero::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background:
-    radial-gradient(ellipse 70% 30% at 85% 108%, rgba(255,150,80,.40), transparent 70%),
-    radial-gradient(circle, rgba(24,33,53,.08) 1px, transparent 1.5px) 0 0/26px 26px}
+    radial-gradient(ellipse 70% 30% at 85% 100%, rgba(255,150,80,.35), transparent 70%),
+    radial-gradient(circle, rgba(24,33,53,.08) 1px, transparent 1.5px) 0 0/26px 26px;
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 62%,transparent 100%);
+  mask-image:linear-gradient(to bottom,#000 0%,#000 62%,transparent 100%)}
 .sk-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px;align-items:center}
 
 .sk-intro{text-align:right}
@@ -35,7 +37,7 @@
 .sk-art .fill-b{fill:var(--primary-light)}
 .sk-art .fill-b2{fill:var(--primary)}
 .sk-art .fill-o{fill:#ff8a5c}
-.sk-art .fill-j{fill:#9fb0d6}
+.sk-art .fill-s{fill:#f3cfae}
 .sk-art .fill-d{fill:var(--text-heading)}
 .sk-art .hair{fill:var(--text-heading)}
 .sk-steam path{fill:none;stroke:var(--text-dim);stroke-width:2.5;stroke-linecap:round;opacity:.6;animation:sk-steam 3s ease-in-out infinite}
@@ -60,9 +62,9 @@
 .sk-note:focus-visible{outline:2px solid var(--primary);outline-offset:6px;border-radius:8px}
 .sk-n1{left:2%;top:1%}.sk-n1 .t{color:var(--primary)}
 .sk-n2{right:0;top:7%}.sk-n2 .t{color:#ff6b35}
-.sk-n3{left:58.9%;top:72.7%}.sk-n3 .t{color:var(--text-heading)}
-.sk-n4{left:2%;top:61%}.sk-n4 .t{color:var(--accent-emerald)}
-.sk-n5{right:0;top:40%}.sk-n5 .t{color:#c27a3a}
+.sk-n3{left:59.3%;top:75%}.sk-n3 .t{color:var(--text-heading)}
+.sk-n4{left:2%;top:59%}.sk-n4 .t{color:var(--accent-emerald)}
+.sk-n5{right:0;top:31%}.sk-n5 .t{color:#c27a3a}
 
 .sk-hint{position:relative;z-index:1;width:max-content;max-width:92%;margin:28px auto 0;padding:6px 14px;border-radius:99px;background:rgba(24,33,53,.05);font:400 .75rem var(--font-mono);color:var(--text-dim)}
 .sk-hint b{font-weight:400;color:var(--primary)}
@@ -77,3 +79,9 @@
   .sk-name .u path,.sk-arrows .shaft{animation:none;stroke-dashoffset:0}
   .sk-arrows .head{animation:none;opacity:1}
 }
+
+/* outlined limbs: ink stroke under a coloured stroke */
+.limb path{fill:none;stroke-linecap:round;stroke-linejoin:round;filter:url(#sk-rough)}
+.limb .o-ink{stroke:var(--text-heading);stroke-width:28}
+.limb .o-jeans{stroke:#9fb0d6;stroke-width:21.5}
+.limb .o-sleeve{stroke:var(--primary-light);stroke-width:21.5}

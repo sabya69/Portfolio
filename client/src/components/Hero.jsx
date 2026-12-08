@@ -7,7 +7,7 @@ const NOTES = [
   { id: 'n1', title: 'Full-Stack Developer', pill: 'React · Node · MongoDB', alt: 'Express · Socket.io · REST APIs' },
   { id: 'n2', title: 'ML Intern', pill: 'Smart Eye · vision', alt: 'YOLOv8 · OpenCV · Edge AI' },
   { id: 'n3', title: 'Football', pill: 'off the clock', alt: 'edit this line' },
-  { id: 'n4', title: 'Stay Fit', pill: 'strength · routine', alt: 'edit this line' },
+  { id: 'n4', title: 'Stay Fit', pill: 'lift · repeat', alt: 'edit this line' },
   { id: 'n5', title: 'Chai Time', pill: 'fuel for code', alt: 'edit this line' },
 ];
 
@@ -60,7 +60,8 @@ export default function Hero({ profile, onOpenTerminal }) {
             <svg className="sk-scene" viewBox="0 0 560 520" role="img"
               aria-label="Sketch of a boy sitting at a table with a laptop and a cup of chai, with a dumbbell on one side and a football on the other">
               <defs>
-                <filter id="sk-rough">
+                {/* userSpaceOnUse so perfectly horizontal lines are not clipped away by the filter */}
+                <filter id="sk-rough" filterUnits="userSpaceOnUse" x="0" y="0" width="560" height="520">
                   <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" seed="7" result="n" />
                   <feDisplacementMap in="SourceGraphic" in2="n" scale="2.5" />
                 </filter>
@@ -71,82 +72,92 @@ export default function Hero({ profile, onOpenTerminal }) {
 
               <g className="sk-spark">
                 <path d="M110 215 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4z" />
-                <path className="o" d="M520 330 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3z" />
+                <path className="o" d="M536 340 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3z" />
                 <circle cx="300" cy="104" r="3" /><circle className="o" cx="92" cy="140" r="3" /><circle cx="540" cy="190" r="2.5" />
               </g>
 
-              {/* ---- chair (behind the boy) ---- */}
+              {/* chair (behind the boy) */}
               <g className="sk-art">
-                <path className="fill" d="M146 252 L158 252 L166 368 L154 368Z" />
-                <path className="ln" d="M160 378 V468 M246 378 V468" />
+                <path className="fill" d="M144 250 L158 250 L168 372 L154 372Z" />
+                <rect className="fill" x="150" y="372" width="116" height="10" rx="4" />
+                <path className="ln" d="M162 382 V468 M254 382 V468" />
               </g>
 
-              {/* ---- boy ---- */}
+              {/* boy: torso, neck, head */}
               <g className="sk-art">
-                {/* back arm hidden; torso */}
-                <path className="fill-b" d="M176 368 C168 322 172 274 188 240 L238 240 C250 278 248 328 242 368Z" />
-                <path className="ln" d="M196 242 C206 258 226 258 236 242 M206 262 v22 M220 262 v18 M184 330 C200 340 226 340 240 330" />
-                {/* head */}
-                <circle className="fill" cx="214" cy="200" r="31" />
-                <path className="ln" d="M244 198 L254 210 L244 212" />
-                <path className="hair" d="M184 196 C176 152 214 134 244 150 C258 158 254 178 248 188 C238 172 218 166 200 172 C192 174 188 182 184 196Z" />
-                <circle className="ln b" cx="236" cy="200" r="9" />
-                <path className="ln b" d="M227 200 H214" />
-                <path className="ln" d="M238 224 q8 4 14 -3" />
-                {/* seat */}
-                <rect className="fill" x="150" y="368" width="108" height="10" rx="4" />
-                {/* thigh + shin + sneaker */}
-                <path className="fill-j" d="M190 344 H292 V368 H190Z" />
-                <path className="fill-j" d="M268 366 L272 448 H302 L298 366Z" />
-                <path className="fill-o" d="M262 448 H314 C320 448 322 460 314 466 H262Z" />
-                <path className="ln" d="M266 458 H312" />
+                <path className="fill-b" d="M180 370 C174 330 176 286 190 252 C196 244 214 240 232 244 C248 264 252 322 240 370Z" />
+                <path className="ln" d="M200 248 C208 262 226 262 236 248 M210 268 v22 M224 268 v18 M186 336 C204 346 228 346 244 336" />
+                <path className="fill-s" d="M209 226 H227 V250 H209Z" />
+                {/* ear + head */}
+                <circle className="fill-s" cx="218" cy="198" r="30" />
+                <circle className="fill-s" cx="203" cy="206" r="6" />
+                <path className="ln" d="M247 198 q9 6 0 13" />
+                {/* hair */}
+                <path className="hair" d="M187 196 C178 154 208 134 240 142 C258 146 264 166 255 182 C246 170 232 166 214 170 C200 174 192 184 187 196Z" />
+                {/* glasses, brow, smile */}
+                <circle className="ln b" cx="238" cy="198" r="9" />
+                <path className="ln b" d="M229 198 H210" />
+                <path className="ln" d="M231 185 q8 -5 15 0 M236 219 q8 4 14 -2" />
               </g>
 
-              {/* ---- table ---- */}
+              {/* legs: outlined limb = ink stroke under a coloured stroke */}
+              <g className="limb">
+                <path className="o-ink" d="M200 360 H284 V440" />
+                <path className="o-jeans" d="M200 360 H284 V440" />
+              </g>
               <g className="sk-art">
-                <path className="ln" d="M322 340 V468 M470 340 V468" />
-                <rect className="fill" x="296" y="326" width="198" height="14" rx="5" />
+                <path className="fill-o" d="M262 436 H306 C320 436 324 458 314 466 H262Z" />
+                <path className="ln" d="M266 456 H314" />
               </g>
 
-              {/* ---- laptop ---- */}
+              {/* table */}
               <g className="sk-art">
-                <path className="fill-b" d="M396 316 L418 232 L452 238 L428 320Z" />
-                <path className="ln o" d="M423 252 H438" />
-                <path className="ln b" d="M420 262 H434" />
-                <path className="ln" d="M418 272 H430 M415 282 H434" />
-                <rect className="fill" x="318" y="316" width="86" height="10" rx="3" />
+                <path className="ln" d="M322 344 V468 M478 344 V468" />
+                <rect className="fill" x="296" y="330" width="206" height="14" rx="5" />
               </g>
 
-              {/* ---- arm over the table (in front of laptop base) ---- */}
+              {/* laptop */}
               <g className="sk-art">
-                <path className="fill-b" d="M212 248 C248 250 268 288 272 312 L312 316 L310 332 L264 328 C240 308 224 280 206 264Z" />
-                <circle className="fill" cx="318" cy="322" r="8" />
+                <path className="fill-b" d="M404 320 L426 236 L460 242 L436 324Z" />
+                <path className="ln o" d="M431 256 H447" />
+                <path className="ln b" d="M428 266 H444" />
+                <path className="ln" d="M426 276 H437 M424 286 H442" />
+                <rect className="fill" x="326" y="320" width="86" height="10" rx="3" />
               </g>
 
-              {/* ---- chai cup ---- */}
+              {/* arm over the table */}
+              <g className="limb">
+                <path className="o-ink" d="M226 266 L252 322 H316" />
+                <path className="o-sleeve" d="M226 266 L252 322 H316" />
+              </g>
               <g className="sk-art">
-                <ellipse className="fill" cx="458" cy="328" rx="24" ry="4" />
-                <path className="fill" d="M440 302 H474 L470 326 H444Z" />
-                <path className="ln o" d="M442 312 H472" />
-                <path className="ln" d="M474 308 q16 2 -2 14" />
+                <circle className="fill-s" cx="324" cy="322" r="9" />
+              </g>
+
+              {/* chai cup */}
+              <g className="sk-art">
+                <ellipse className="fill" cx="470" cy="332" rx="24" ry="4" />
+                <path className="fill" d="M452 306 H486 L482 330 H456Z" />
+                <path className="ln o" d="M454 316 H484" />
+                <path className="ln" d="M486 312 q14 2 -2 14" />
               </g>
               <g className="sk-steam">
-                <path d="M450 292 q-7 -9 0 -17 q7 -8 0 -16" />
-                <path d="M464 292 q-7 -9 0 -17 q7 -8 0 -16" />
+                <path d="M462 296 q-7 -9 0 -17 q7 -8 0 -16" />
+                <path d="M476 296 q-7 -9 0 -17 q7 -8 0 -16" />
               </g>
 
-              {/* ---- football (right) ---- */}
+              {/* football (right) */}
               <g className="sk-art">
-                <circle className="fill" cx="526" cy="440" r="28" />
-                <path className="fill-d" d="M526 430 L535 436.5 L531.6 447 L520.4 447 L517 436.5Z" />
-                <path className="ln" d="M526 430 V412 M535 436.5 L552 431 M531.6 447 L542 462 M520.4 447 L510 462 M517 436.5 L500 431" />
+                <circle className="fill" cx="530" cy="440" r="28" />
+                <path className="fill-d" d="M530 430 L539 436.5 L535.6 447 L524.4 447 L521 436.5Z" />
+                <path className="ln" d="M530 430 V412 M539 436.5 L556 431 M535.6 447 L546 462 M524.4 447 L514 462 M521 436.5 L504 431" />
               </g>
 
-              {/* ---- dumbbell (left) ---- */}
+              {/* dumbbell (left) */}
               <g className="sk-art">
                 <rect className="fill-o" x="20" y="424" width="14" height="44" rx="4" />
                 <rect className="fill-o" x="34" y="432" width="9" height="28" rx="3" />
-                <path className="ln" d="M43 446 H87" />
+                <rect className="fill-d" x="43" y="442" width="44" height="8" rx="3" />
                 <rect className="fill-o" x="87" y="432" width="9" height="28" rx="3" />
                 <rect className="fill-o" x="96" y="424" width="14" height="44" rx="4" />
               </g>
@@ -155,16 +166,16 @@ export default function Hero({ profile, onOpenTerminal }) {
 
               {/* hand-drawn arrows: shaft + head */}
               <g className="sk-arrows" aria-hidden="true">
-                <path className="shaft a1" d="M150 92 C168 96 180 122 186 158" />
-                <path className="head a1" d="M190 147 L186 158 L179 148" />
-                <path className="shaft a2" d="M452 118 C458 160 452 200 446 226" />
-                <path className="head a2" d="M454 217 L446 226 L443 214" />
-                <path className="shaft a3" d="M446 414 C466 410 480 418 496 432" />
-                <path className="head a3" d="M492 421 L496 432 L484 429" />
-                <path className="shaft a4" d="M60 382 C52 392 46 404 46 420" />
-                <path className="head a4" d="M52 409 L46 420 L40 409" />
-                <path className="shaft a5" d="M510 270 C506 284 494 292 476 298" />
-                <path className="head a5" d="M488 300 L476 298 L484 289" />
+                <path className="shaft a1" d="M150 92 C172 96 188 122 194 150" />
+                <path className="head a1" d="M197 138 L194 150 L186 141" />
+                <path className="shaft a2" d="M452 118 C458 160 452 200 447 230" />
+                <path className="head a2" d="M455 221 L447 230 L443 219" />
+                <path className="shaft a3" d="M446 420 C466 416 484 424 500 434" />
+                <path className="head a3" d="M494 424 L500 434 L488 433" />
+                <path className="shaft a4" d="M56 378 C48 392 34 404 27 420" />
+                <path className="head a4" d="M36 412 L27 420 L26 408" />
+                <path className="shaft a5" d="M524 232 C528 262 510 288 488 302" />
+                <path className="head a5" d="M500 301 L488 302 L494 291" />
               </g>
             </svg>
 

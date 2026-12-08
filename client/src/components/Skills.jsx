@@ -412,7 +412,7 @@ export default function Skills({ skillCategories }) {
       style={{
         background:
           'radial-gradient(900px 500px at 15% 20%, rgba(82,113,255,0.10) 0%, rgba(255,255,255,0) 60%), radial-gradient(800px 500px at 95% 95%, rgba(139,92,246,0.08) 0%, rgba(255,255,255,0) 60%), linear-gradient(180deg, #f6f9ff 0%, #ecf1ff 100%)',
-        borderTop: '1px solid #e2eaf4',
+        borderTop: 'none',
         borderBottom: '1px solid #e2eaf4'
       }}
     >
