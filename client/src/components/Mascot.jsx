@@ -12,7 +12,7 @@ const TOUR = [
   { id: 'resume',     msg: 'Resume 📄 take a look, or download it.' },
   { id: 'contact',    msg: "Contact ✉️ say hello, he'd love to hear from you!" },
 ];
-const SORRY = 'Sorry sir, I will not disturb you 🙏';
+const SORRY = 'Hello';
 const SHOW_MS = 4500; // how long a guide line stays on screen
 
 export default function Mascot() {
