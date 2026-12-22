@@ -1,0 +1,27 @@
+/* Handwritten margin notes and doodles */
+.dd-gutter{position:relative}
+.dd-note{color:#182135;font:700 1.25rem/1.15 'Caveat',cursive;text-align:center}
+.dd-note p{margin:0;transform:rotate(-4deg)}
+.dd-note svg{display:none;width:64px;height:50px;fill:none;stroke:#182135;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dd-note path{stroke-dasharray:1;stroke-dashoffset:0;animation:dd-draw .7s .25s ease-out backwards}
+@keyframes dd-draw{from{stroke-dashoffset:1}}
+.dd-icon{width:40px;height:40px;fill:none;stroke:#182135;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+
+/* smaller screens: notes sit in a row above the content */
+.dd-notes{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 28px;margin-bottom:16px}
+.dd-notes > .dd-icon{display:none}
+
+/* wide screens: make room and push them into the side margins */
+@media (min-width:1280px){
+  .dd-container.container{max-width:min(1140px,calc(100% - 320px));padding:0}
+  .dd-notes{display:contents}
+  .dd-notes > .dd-icon{display:block;position:absolute}
+  .dd-note{position:absolute;width:136px}
+  .dd-note svg{display:block}
+  .dd-left{right:calc(100% + 14px)}
+  .dd-left svg{margin-left:auto}
+  .dd-right{left:calc(100% + 14px)}
+  .dd-icon-l{right:calc(100% + 50px)}
+  .dd-icon-r{left:calc(100% + 50px)}
+}
+@media (prefers-reduced-motion:reduce){ .dd-note path{animation:none} }

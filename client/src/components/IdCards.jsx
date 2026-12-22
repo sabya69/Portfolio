@@ -144,7 +144,7 @@ function Badge({ c, i, name, initials }) {
             <div className="idc-org">{c.org}</div>
             <div className="idc-sub">{c.sub}</div>
           </div>
-          <div className="idc-avatar">{initials}</div>
+          <img className="idc-avatar" src="/assets/sabya-avatar.png" alt="" draggable="false" />
           <div className="idc-name">{name}</div>
           <div className="idc-role">{c.role}</div>
           <div className="idc-period">{c.period}</div>

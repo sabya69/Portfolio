@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Github, ExternalLink, Search, Maximize2, ChevronLeft, ChevronRight, ArrowUpRight } from 'lucide-react';
 import ProjectShowcaseModal from './ProjectShowcaseModal.jsx';
+import { Note, Icon } from './Doodle.jsx';
 
 const CATEGORY_COLORS = {
   'Full Stack / Web': '#5271ff',
@@ -10,6 +11,34 @@ const CATEGORY_COLORS = {
 const colorFor = (cat) => CATEGORY_COLORS[(cat || '').trim()] || '#5271ff';
 const hostOf = (url) => {
   try { return new URL(url).host; } catch (_) { return ''; }
+};
+
+/* Margin doodles: [left note, right note, lower right note, icon, second icon] */
+const DOODLES = {
+  'proj-6': ['Built for MeitY!', 'Many threads, one crawl tree 🌳', 'Hunts down broken links', 'web', 'db'],
+  'proj-2': ['Spotting drones in the sky 🛸', 'Runs on a Raspberry Pi!', 'Quantized for more FPS ⚡', 'drone', 'gear'],
+  'proj-1': ['Type with your eyes 👀', 'Blink to click!', 'Made for accessibility', 'eye', 'spark'],
+  'proj-3': ['Say hi, instantly 💬', 'Powered by Socket.io', 'Private and group rooms', 'chat', 'db'],
+  'proj-4': ['Tasks, sorted ✅', 'Role-based access 🔐', 'Full CRUD REST APIs', 'db', 'gear'],
+  'proj-5': ['For the CoRE Lab, IIT Guwahati', 'Live on Vercel 🚀', 'Easy for the lab to update', 'web', 'code'],
+  'proj-7': ['No peeking! 🧐', 'Watches gaze and faces', 'YOLOv8 + React', 'eye', 'code'],
+};
+// used for projects added later (from the database)
+const BY_CATEGORY = {
+  'Full Stack / Web': ['Front to back 🧩', 'Built for the web', 'Try it out!', 'web', 'code'],
+  'AI/ML & Computer Vision': ['Teaching machines to see 👀', 'Python at work 🐍', 'Models in action', 'eye', 'spark'],
+  'Systems & Data': ['Under the hood ⚙️', 'Data, organised', 'Built to scale up', 'db', 'gear'],
+};
+
+// The path data takes through each project
+const FLOWS = {
+  'proj-6': ['Start URL', 'Crawler threads', 'MongoDB', 'Flask report'],
+  'proj-2': ['Camera', 'OpenCV', 'YOLOv8 on Pi', 'Drone alert'],
+  'proj-1': ['Webcam', 'MediaPipe', 'Smoothing', 'PyAutoGUI'],
+  'proj-3': ['Browser', 'Socket.io', 'Express', 'MongoDB'],
+  'proj-4': ['Dashboard', 'REST API', 'Role check', 'MongoDB'],
+  'proj-5': ['HTML, CSS, JS', 'Vercel', 'Visitors'],
+  'proj-7': ['Webcam', 'YOLOv8 + OpenCV', 'Node.js', 'React alerts'],
 };
 
 /* Browser-window style preview with crossfading screenshots + 3D tilt */
@@ -130,6 +159,7 @@ export default function Projects({ projects }) {
   const active = filtered.find((p) => p.id === activeId) || filtered[0];
   const activeIndex = active ? filtered.indexOf(active) : -1;
   const color = active ? colorFor(active.category) : '#5271ff';
+  const doodle = active && (DOODLES[active.id] || BY_CATEGORY[(active.category || '').trim()] || BY_CATEGORY['Full Stack / Web']);
 
   return (
     <section id="projects" style={{ background: '#ffffff', borderTop: '1px solid #e2eaf4', borderBottom: '1px solid #e2eaf4' }}>
@@ -145,6 +175,16 @@ export default function Projects({ projects }) {
         .pe-item-cat { font-size: .74rem; color: var(--text-dim); margin-top: 2px; display: flex; align-items: center; gap: 6px; }
         .pe-item-cat i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); display: inline-block; }
 
+        .pe-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+        .pe-chips em { font-style: normal; font-size: .68rem; font-weight: 600; padding: 1px 8px; border-radius: 99px; background: var(--primary-light); color: var(--text-body); }
+        .pe-by { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-bottom: 14px; font-size: .72rem; line-height: 1.3; }
+        .pe-by img { width: 38px; height: 38px; border-radius: 50%; }
+        .pe-by b { display: block; font-size: .84rem; color: var(--text-heading); }
+        .pe-flow { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 18px; }
+        .pe-flow li { display: flex; align-items: center; gap: 8px; font: 600 .76rem var(--font-mono); color: var(--text-heading); }
+        .pe-flow li { padding: 7px 12px; background: #fff; border: 1.5px solid var(--c); border-radius: 10px; position: relative; }
+        .pe-flow li + li { margin-left: 18px; }
+        .pe-flow li + li::before { content: '→'; position: absolute; right: calc(100% + 7px); color: var(--c); }
         .pe-panel { background: linear-gradient(180deg, #fbfcff, #f3f6ff); border: 1px solid #e2eaf4; border-radius: 24px; padding: 26px; box-shadow: 0 24px 60px rgba(82,113,255,.08); animation: peIn .45s cubic-bezier(.2,.8,.2,1); }
         @keyframes peIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
@@ -203,11 +243,11 @@ export default function Projects({ projects }) {
         @media (prefers-reduced-motion: reduce) { .pe-blob, .pe-float, .pe-panel { animation: none; } }
       `}</style>
 
-      <div className="container">
+      <div className="container dd-container">
         <div style={{ textAlign: 'center', maxWidth: '650px', margin: '0 auto 36px auto' }}>
           <span className="category-badge">SOFTWARE DELIVERABLES</span>
           <h2 className="section-title">
-            Featured <span style={{ color: 'var(--primary)' }}>Projects</span>
+            Interactive <span style={{ color: 'var(--primary)' }}>Project Showroom</span>
           </h2>
           <p className="section-subtitle" style={{ marginBottom: 0 }}>
             Pick a project to preview it live: screenshots, highlights, tech stack and links in one place.
@@ -251,6 +291,16 @@ export default function Projects({ projects }) {
             No projects match your filter.
           </div>
         ) : (
+          <div className="dd-gutter">
+            {/* re-keyed so the arrows redraw for each project */}
+            <div className="dd-notes" key={active.id}>
+              <Icon name={doodle[3]} className="dd-icon-l" style={{ top: -10 }} />
+              <Note side="left" top={70}>{doodle[0]}</Note>
+              <Note side="right" top={40}>{doodle[1]}</Note>
+              <Icon name="spark" className="dd-icon-r" style={{ top: 270 }} />
+              <Note side="right" top={420}>{doodle[2]}</Note>
+              <Icon name={doodle[4]} className="dd-icon-r" style={{ top: 600 }} />
+            </div>
           <div className="pe-layout">
             {/* Project index */}
             <div className="pe-list" role="tablist" aria-label="Projects">
@@ -267,6 +317,7 @@ export default function Projects({ projects }) {
                   <span style={{ minWidth: 0 }}>
                     <span className="pe-item-title" style={{ display: 'block' }}>{p.title}</span>
                     <span className="pe-item-cat"><i /> {(p.category || '').trim()}</span>
+                    <span className="pe-chips">{p.techStack.slice(0, 3).map((t) => <em key={t}>{t}</em>)}</span>
                   </span>
                 </button>
               ))}
@@ -274,6 +325,10 @@ export default function Projects({ projects }) {
 
             {/* Project stage */}
             <div key={active.id} className="pe-panel" style={{ '--c': color }}>
+              <div className="pe-by">
+                <img src="/assets/sabya-avatar.png" alt="" />
+                <span>Built by<b>Sabyasachi Das Biswas</b></span>
+              </div>
               <BrowserStage project={active} color={color} />
 
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', margin: '24px 0 10px' }}>
@@ -287,6 +342,12 @@ export default function Projects({ projects }) {
               <h3 style={{ fontSize: 'clamp(1.35rem, 3vw, 1.8rem)', fontWeight: 800, color: 'var(--text-heading)', letterSpacing: '-0.02em', marginBottom: 16 }}>
                 {active.title}
               </h3>
+
+              {FLOWS[active.id] && (
+                <ol className="pe-flow" aria-label="How it works">
+                  {FLOWS[active.id].map((step) => <li key={step}>{step}</li>)}
+                </ol>
+              )}
 
               <ul className="pe-hl">
                 {active.highlights.map((h, i) => <li key={i}>{h}</li>)}
@@ -312,6 +373,7 @@ export default function Projects({ projects }) {
                 </button>
               </div>
             </div>
+          </div>
           </div>
         )}
       </div>

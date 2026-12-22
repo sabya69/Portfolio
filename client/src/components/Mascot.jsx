@@ -10,7 +10,7 @@ const TOUR = [
   { id: 'experience', msg: 'This is Experience 💼 internships and research work.' },
   { id: 'idcards',    msg: 'ID badges 🪪 pull a card down to scan its stack.' },
   { id: 'projects',   msg: "Now it's the Projects part 🚀 pick one to preview it." },
-  { id: 'github',     msg: 'GitHub Streak 🔥 how consistently he codes.' },
+  { id: 'github',     msg: 'GitHub 💻 his latest repos and commits.' },
   { id: 'resume',     msg: 'Resume 📄 take a look, or download it.' },
   { id: 'contact',    msg: "Contact ✉️ say hello, he'd love to hear from you!" },
 

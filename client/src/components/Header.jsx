@@ -19,7 +19,7 @@ export default function Header({ onOpenTerminal }) {
     { name: 'Skills', href: '#skills' },
     { name: 'Experience', href: '#experience' },
     { name: 'Projects', href: '#projects' },
-    { name: 'GitHub Streak', href: '#github' },
+    { name: 'GitHub', href: '#github' },
     { name: 'Resume', href: '#resume' },
     { name: 'Contact', href: '#contact' }
   ];
@@ -57,7 +57,7 @@ export default function Header({ onOpenTerminal }) {
             flexShrink: 0
           }}>
             <img
-              src="/assets/ssdb.png"
+              src="/assets/sabya-avatar.png"
               alt="Sabyasachi Das Biswas"
               style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
             />
