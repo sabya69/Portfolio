@@ -4,7 +4,7 @@ import { X, Camera } from 'lucide-react';
 import { PHOTOS } from '../data/gallery.js';
 import './Gallery.css';
 
-const src = (p) => `/assets/gallery/${p.file}`;
+const src = (p) => p.url;
 
 export default function Gallery({ onClose }) {
   const [big, setBig] = useState(null);
@@ -29,7 +29,7 @@ export default function Gallery({ onClose }) {
             ? PHOTOS.map((p) => (
               <figure key={p.file}>
                 <button type="button" onClick={() => setBig(p)}><img src={src(p)} alt={p.caption || 'Gallery photo'} loading="lazy" /></button>
-                <figcaption>{p.caption}</figcaption>
+                {p.caption && <figcaption>{p.caption}</figcaption>}
               </figure>
             ))
             : [1, 2, 3, 4, 5, 6].map((n) => (
