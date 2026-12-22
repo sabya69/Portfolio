@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Header from './components/Header.jsx';
 import Hero from './components/Hero.jsx';
 import Skills from './components/Skills.jsx';
+import CoreShelf from './components/CoreShelf.jsx';
 import Experience from './components/Experience.jsx';
 import IdCards from './components/IdCards.jsx';
 import Projects from './components/Projects.jsx';
@@ -104,6 +105,7 @@ export default function App() {
       <main style={{ flex: 1 }}>
         <Hero profile={profile} onOpenTerminal={() => setIsTerminalOpen(true)} />
         <Skills skillCategories={skillCategories} />
+        <CoreShelf />
         <Experience experience={experience} />
         <IdCards profile={profile} />
         <Projects projects={projects} />

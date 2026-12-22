@@ -1,0 +1,74 @@
+/* Knowledge shelf: books on shelves + detail card */
+.cs-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:44px;align-items:start}
+.cs-hand{font-family:'Caveat',cursive;font-weight:700;font-size:1.5rem;color:var(--text-heading);margin:0 0 4px}
+.cs-hand span{color:#ff6b35;font-size:1.2rem}
+
+.cs-shelf{margin-top:20px}
+.cs-label{display:flex;align-items:baseline;gap:10px;padding:0 6px 6px}
+.cs-tag{font:700 .68rem var(--font-mono);letter-spacing:.16em;color:var(--c)}
+.cs-title{font-family:'Caveat',cursive;font-weight:700;font-size:1.35rem;color:var(--text-heading)}
+
+.cs-row{position:relative;display:flex;align-items:flex-end;gap:7px;padding:26px 14px 0;border-bottom:7px solid #1a1a1a;border-radius:0 0 3px 3px}
+.cs-row::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px;background:linear-gradient(rgba(24,33,53,.14),transparent);pointer-events:none}
+.deco{height:64px;width:auto;margin-left:auto;align-self:flex-end;flex-shrink:0}
+.deco .steam{animation:cs-steam 3s ease-in-out infinite;stroke:var(--text-dim)}
+@keyframes cs-steam{0%,100%{transform:translateY(0);opacity:.3}50%{transform:translateY(-4px);opacity:.9}}
+
+/* a book spine */
+.cs-book{position:relative;flex:0 0 auto;width:var(--w);height:var(--h);padding:0;border:2.5px solid #1a1a1a;border-bottom:0;border-radius:5px 5px 0 0;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;font:inherit;transform-origin:50% 100%;
+  transition:transform .25s cubic-bezier(.3,1.4,.5,1),box-shadow .2s;-webkit-tap-highlight-color:transparent}
+.cs-book span{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:800;font-size:.92rem;letter-spacing:.01em;white-space:nowrap}
+.cs-book::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;border-bottom:2.5px solid #1a1a1a;background:var(--c)}
+.cs-book::after{content:"";position:absolute;left:0;right:0;bottom:12px;height:7px;border-top:2.5px solid currentColor;border-bottom:2.5px solid currentColor;opacity:.9}
+.cs-book.v0{background:#1a1a1a;color:#fff}
+.cs-book.v1{background:#fff;color:var(--c)}
+.cs-book.v1 span{color:#1a1a1a}
+.cs-book.v1::after{color:#1a1a1a}
+.cs-book.v2{background:var(--c);color:#fff}
+.cs-book.v2::before{background:#1a1a1a}
+.cs-book.v3{background:repeating-linear-gradient(#fff 0 9px,#d9dee8 9px 11px);color:#1a1a1a}
+.cs-book.v3 span{background:#fff;padding:6px 0;border-radius:3px}
+.cs-book.v3::after{color:#1a1a1a}
+.cs-book:hover{transform:translateY(-9px)}
+.cs-book.lean{transform:rotate(7deg);margin-left:8px}
+.cs-book.lean:hover{transform:rotate(4deg) translateY(-6px)}
+.cs-book.on{transform:translateY(-16px) rotate(-5deg);border-color:#ff6b35;box-shadow:0 0 0 2.5px #ff6b35,0 14px 22px rgba(24,33,53,.2);z-index:2}
+.cs-book:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+.cs-book.star span::after{content:" ★";color:#f59e0b}
+
+/* detail card */
+.cs-panel{position:sticky;top:100px;min-height:440px;padding:26px 26px 22px;background:#fff;border:2.5px solid #1a1a1a;border-radius:26px;box-shadow:7px 7px 0 #1a1a1a;display:flex;flex-direction:column}
+.cs-tape{position:absolute;left:50%;top:-16px;width:96px;height:28px;margin-left:-48px;transform:rotate(-2deg);background:rgba(255,150,120,.3);border:1px dashed rgba(255,107,53,.55)}
+.cs-panel-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cs-kicker{font:600 .72rem var(--font-mono);letter-spacing:.14em;color:var(--c);text-transform:uppercase}
+.cs-nav{display:inline-flex;align-items:center;gap:6px}
+.cs-count{font:500 .72rem var(--font-mono);color:var(--text-dim);margin-right:4px}
+.cs-nav button{width:30px;height:30px;border:2px solid #1a1a1a;border-radius:99px;background:#fff;font-size:1.1rem;line-height:1;cursor:pointer;transition:background .15s}
+.cs-nav button:hover{background:var(--primary-light)}
+.cs-body{animation:cs-in .35s ease both}
+@keyframes cs-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.cs-body h3{margin:14px 0 8px;font-size:2.1rem;font-weight:800;letter-spacing:-.03em;line-height:1.1;color:var(--text-heading)}
+.cs-body h3 em{font-style:normal;color:#f59e0b;font-size:1.5rem}
+.cs-desc{margin:0 0 16px;font-size:1.05rem;line-height:1.55;color:var(--text-body)}
+.cs-topics{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:18px}
+.cs-topics span{padding:5px 13px;border-radius:99px;border:1.5px solid var(--c);background:#fff;font-size:.86rem;font-weight:500;color:var(--text-heading)}
+.cs-topics span:first-child{background:var(--c);color:#fff}
+.cs-facts{margin:auto 0 0;padding-top:16px;border-top:2px dashed var(--border-hover,#c7d7f0)}
+.cs-facts div{display:flex;gap:12px;margin-bottom:8px;font-size:.9rem;line-height:1.4}
+.cs-facts dt{flex:0 0 150px;font:600 .64rem var(--font-mono);letter-spacing:.12em;color:var(--text-dim);padding-top:3px}
+.cs-facts dd{margin:0;color:var(--text-heading);font-weight:500}
+.cs-star{color:#f59e0b}
+
+@media (max-width:900px){
+  .cs-grid{grid-template-columns:1fr;gap:34px}
+  .cs-panel{position:relative;top:auto;min-height:0}
+}
+@media (max-width:560px){
+  .cs-row{overflow-x:auto;padding-top:28px}
+  .cs-facts div{flex-direction:column;gap:2px}
+  .cs-facts dt{flex:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .cs-book,.cs-body,.deco .steam{animation:none;transition:none}
+}
