@@ -1,127 +1,156 @@
 import React, { useEffect, useRef, useState } from 'react';
 import './Mascot.css';
-import mascotImg from '../assets/mascot.png';
+import bodyImg from '../assets/mascot-body.png';
+import handImg from '../assets/mascot-hand.png';
 
-// Tour-guide lines, one per section (ids match the header navigation).
+// One line per section (ids match the header navigation).
 const TOUR = [
-  { id: 'hero',       msg: "Hi, I'm your guide! 👋 This is the About section." },
-  { id: 'skills',     msg: "Now you're in Skills 🛠️ the tools Sabyasachi works with." },
-  { id: 'coreshelf',  msg: 'Core knowledge 📚 click a book to open that subject.' },
-  { id: 'experience', msg: 'This is Experience 💼 internships and research work.' },
-  { id: 'idcards',    msg: 'ID badges 🪪 pull a card down to scan its stack.' },
-  { id: 'projects',   msg: "Now it's the Projects part 🚀 pick one to preview it." },
-  { id: 'github',     msg: 'GitHub 💻 his latest repos and commits.' },
-  { id: 'resume',     msg: 'Resume 📄 take a look, or download it.' },
-  { id: 'contact',    msg: "Contact ✉️ say hello, he'd love to hear from you!" },
-
+  { id: 'hero', msg: "Hello, I'm Sabyasachi! 👋" },
+  { id: 'skills', msg: 'These are the tools I work with 🛠️' },
+  { id: 'coreshelf', msg: 'Click a book to open that subject 📚' },
+  { id: 'experience', msg: 'My internships and research work 💼' },
+  { id: 'idcards', msg: 'Pull a card down to scan its stack 🪪' },
+  { id: 'projects', msg: 'Pick a project to preview it 🚀' },
+  { id: 'github', msg: 'My latest repos and commits 💻' },
+  { id: 'resume', msg: 'Here comes my resume 📄' },
+  { id: 'contact', msg: "Say hello, I'd love to hear from you ✉️" },
 ];
-const SORRY = 'Hello , How are you ';
-const SHOW_MS = 4500; // how long a guide line stays on screen
+const KEY = 'mascot-pos';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
+const save = (p) => {
+  try { p ? localStorage.setItem(KEY, JSON.stringify(p)) : localStorage.removeItem(KEY); } catch { /* storage blocked */ }
+};
 
 export default function Mascot() {
   const root = useRef(null);
-  const hoverRef = useRef(false);
-  const [hovered, setHovered] = useState(false);
-  const [showGuide, setShowGuide] = useState(false);
+  const hand = useRef(null);
+  const placed = useRef(load()); // {x, y} once the visitor drops him; null = walks with the scroll
+  const drag = useRef(null);
   const [idx, setIdx] = useState(0);
-  const guideTimer = useRef();
+  const [talk, setTalk] = useState(false);
+  const [hover, setHover] = useState(false);
+  const timer = useRef();
 
   const announce = () => {
-    setShowGuide(true);
-    clearTimeout(guideTimer.current);
-    guideTimer.current = setTimeout(() => setShowGuide(false), SHOW_MS);
+    setTalk(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setTalk(false), 4500);
   };
 
-  // Which section is on screen? Announce it whenever it changes.
   useEffect(() => {
     let current = -1;
     const detect = () => {
-      const line = window.innerHeight * 0.4;
       let found = 0;
       TOUR.forEach((s, i) => {
-        const node = document.getElementById(s.id);
-        if (node && node.getBoundingClientRect().top <= line) found = i;
+        const n = document.getElementById(s.id);
+        if (n && n.getBoundingClientRect().top <= window.innerHeight * 0.4) found = i;
       });
-      if (found !== current) {
-        current = found;
-        setIdx(found);
-        announce();
-      }
+      if (found !== current) { current = found; setIdx(found); announce(); }
     };
     window.addEventListener('scroll', detect, { passive: true });
-    window.addEventListener('resize', detect);
     const first = setTimeout(detect, 900);
-    return () => {
-      window.removeEventListener('scroll', detect);
-      window.removeEventListener('resize', detect);
-      clearTimeout(first);
-      clearTimeout(guideTimer.current);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => { window.removeEventListener('scroll', detect); clearTimeout(first); clearTimeout(timer.current); };
   }, []);
 
-  // Fixed on the left edge; slides up and down the screen as the page scrolls.
+  // Positions him every frame and keeps him inside the screen.
   useEffect(() => {
     const el = root.current;
-    if (!el) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let y = 96;
-    let raf;
-    let scrollingUntil = 0;
-    const onScroll = () => { scrollingUntil = performance.now() + 250; };
-    window.addEventListener('scroll', onScroll, { passive: true });
-
-    const tick = (t) => {
-      const h = el.offsetHeight;
-      const vh = window.innerHeight;
-      const max = Math.max(1, document.documentElement.scrollHeight - vh);
-      const p = Math.min(1, Math.max(0, window.scrollY / max));
-      const top = 96;                 // just under the header
-      const bottom = vh - h - 16;
-      const target = top + p * Math.max(0, bottom - top);
-
-      let speed = 0;
-      if (!hoverRef.current) {        // cursor on him -> he stops
-        const dy = target - y;
-        y += dy * (reduce ? 1 : 0.09);
-        speed = Math.abs(dy) * 0.09;
-      }
-
-      // keep the bubble inside the screen
-      const rect = el.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      let shift = 0;
-      if (cx - 115 < 8) shift = 8 - (cx - 115);
-      else if (cx + 115 > window.innerWidth - 8) shift = window.innerWidth - 8 - (cx + 115);
-
-      el.style.transform = `translate3d(0, ${y}px, 0)`;
-      el.style.setProperty('--shift', `${shift}px`);
-      el.dataset.pos = y < 190 ? 'below' : 'above';
-      el.classList.toggle('walking', (speed > 0.5 && !hoverRef.current) || (t < scrollingUntil && !hoverRef.current));
+    let x, y, raf;
+    const tick = () => {
+      const w = el.offsetWidth, h = el.offsetHeight;
+      const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+      const small = vw < 1100;
+      const p = Math.min(1, window.scrollY / Math.max(1, document.documentElement.scrollHeight - vh));
+      const home = {
+        x: small ? 6 : Math.max(8, vw / 2 - 720),
+        y: small ? vh - h - 12 : 96 + p * Math.max(0, vh - h - 112),
+      };
+      const goal = placed.current || home;
+      const gx = Math.min(Math.max(0, goal.x), vw - w);
+      const gy = Math.min(Math.max(0, goal.y), vh - h);
+      const ease = drag.current || reduce || x === undefined ? 1 : 0.1;
+      if (!drag.current && el.matches(':hover') && !placed.current) { /* wait while pointed at */ }
+      else { x = (x ?? gx) + (gx - (x ?? gx)) * ease; y = (y ?? gy) + (gy - (y ?? gy)) * ease; }
+      el.classList.toggle('walking', !drag.current && Math.abs(gy - y) + Math.abs(gx - x) > 4);
+      el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      el.style.setProperty('--shift', `${Math.max(0, 125 - (x + w / 2)) - Math.max(0, x + w / 2 + 125 - vw)}px`);
+      el.dataset.pos = y < 90 ? 'below' : 'above';
       raf = requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', onScroll); };
+    tick();
+    return () => cancelAnimationFrame(raf);
   }, []);
 
-  const setHover = (v) => { hoverRef.current = v; setHovered(v); };
-  const visible = hovered || showGuide;
+  // Drag the hand to move the arm; drag anywhere else to move him.
+  const down = (e) => {
+    if (e.button !== 0) return;
+    const r = root.current.getBoundingClientRect();
+    const isHand = e.target.classList.contains('mc-grip');
+    const px = r.left + r.width * 0.837, py = r.top + r.height * 0.455; // wrist
+    drag.current = {
+      isHand, px, py, moved: false, sx: e.clientX, sy: e.clientY,
+      dx: e.clientX - r.left, dy: e.clientY - r.top,
+      start: Math.atan2(e.clientY - py, e.clientX - px),
+    };
+    root.current.setPointerCapture(e.pointerId);
+    root.current.classList.add(isHand ? 'posing' : 'dragging');
+  };
+  const move = (e) => {
+    const d = drag.current;
+    if (!d) return;
+    if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 5) return;
+    d.moved = true;
+    if (d.isHand) {
+      let a = (Math.atan2(e.clientY - d.py, e.clientX - d.px) - d.start) * 180 / Math.PI;
+      a = ((a + 540) % 360) - 180;
+      hand.current.style.rotate = `${Math.max(-35, Math.min(35, a))}deg`;
+    } else {
+      placed.current = { x: e.clientX - d.dx, y: e.clientY - d.dy };
+    }
+  };
+  const up = () => {
+    const d = drag.current;
+    if (!d) return;
+    drag.current = null;
+    root.current.classList.remove('posing', 'dragging');
+    hand.current.style.rotate = '';
+    if (!d.moved) announce();
+    else if (!d.isHand) save(placed.current);
+  };
+
+  const reset = () => { placed.current = null; save(null); announce(); };
+  const keys = (e) => {
+    const step = { ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -20], ArrowDown: [0, 20] }[e.key];
+    if (e.key === 'Escape') reset();
+    if (!step) return;
+    e.preventDefault();
+    const r = root.current.getBoundingClientRect();
+    placed.current = { x: r.left + step[0], y: r.top + step[1] };
+    save(placed.current);
+  };
 
   return (
     <div
       ref={root}
-      className={`mc${visible ? ' talking' : ''}`}
-      data-pos="above"
+      className={`mc${talk || hover ? ' talking' : ''}`}
+      tabIndex={0}
+      role="group"
+      aria-label="Mascot. Drag or use arrow keys to move him. Double-click or press Escape to let him walk again."
+      onPointerDown={down}
+      onPointerMove={move}
+      onPointerUp={up}
+      onPointerCancel={up}
       onPointerEnter={() => setHover(true)}
       onPointerLeave={() => setHover(false)}
-      onClick={announce}
+      onDoubleClick={reset}
+      onKeyDown={keys}
     >
-      <div className="mc-bubble" role="status" aria-live="polite">
-        {hovered ? SORRY : TOUR[idx].msg}
-      </div>
-
-      <div className="mc-flip">
-        <img className="mc-img" src={mascotImg} alt="Cartoon guide in a Madrid jersey walking his dog" draggable="false" />
+      <div className="mc-bubble" role="status">{hover ? 'Hala Madrid!' : TOUR[idx].msg}</div>
+      <div className="mc-figure">
+        <img src={bodyImg} alt="Cartoon of Sabyasachi waving" draggable="false" />
+        <img ref={hand} className="mc-hand" src={handImg} alt="" draggable="false" />
+        <span className="mc-grip" />
       </div>
     </div>
   );
