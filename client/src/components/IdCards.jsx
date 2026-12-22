@@ -1,7 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import './IdCards.css';
 
-// Edit these cards freely. Front = who/where/when, back (after a click) = the tech stack.
+// Edit these cards freely. Front = who/where/when, scanned side = the tech stack.
 const CARDS = [
   {
     key: 'tu',
@@ -67,13 +67,135 @@ function Barcode({ seed }) {
   );
 }
 
+// How far (px) the mouse must pull a badge down before it scans.
+const PULL_TRIGGER = 35;
+const PULL_MAX = 80;
+
+function Badge({ c, i, name, initials }) {
+  const [open, setOpen] = useState(false);
+  const [used, setUsed] = useState(false); // no beam until the first scan
+  const slot = useRef(null);
+  const drag = useRef(null);
+  const skipClick = useRef(false);
+
+  const toggle = () => { setUsed(true); setOpen((o) => !o); };
+  const setPull = (px) => slot.current.style.setProperty('--pull', `${px}px`);
+
+  // A click or key press gives the lanyard a quick tug with a bounce.
+  const tug = () => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const el = slot.current;
+    const opts = { duration: 750, easing: 'ease-out' };
+    const move = [0, 46, -12, 7, 0].map((y) => ({ transform: `translateY(${y}px)` }));
+    el.querySelector('.idc-card').animate?.(move, opts);
+    el.querySelector('.idc-clip').animate?.(move, opts);
+    el.querySelector('.idc-lanyard').animate?.([0, 46, -12, 7, 0].map((y) => ({ height: `${84 + y}px` })), opts);
+  };
+
+  const onPointerDown = (e) => {
+    skipClick.current = false;
+    if (e.pointerType === 'touch' || e.button !== 0) return; // touch: tap, so the page still scrolls
+    drag.current = { y: e.clientY, pull: 0 };
+    e.currentTarget.setPointerCapture(e.pointerId);
+    slot.current.classList.add('dragging');
+  };
+  const onPointerMove = (e) => {
+    if (!drag.current) return;
+    drag.current.pull = Math.max(0, Math.min(PULL_MAX, e.clientY - drag.current.y));
+    setPull(drag.current.pull);
+  };
+  const endDrag = (cancelled) => {
+    if (!drag.current) return;
+    const { pull } = drag.current;
+    drag.current = null;
+    slot.current.classList.remove('dragging');
+    setPull(0); // CSS springs it back
+    if (pull > 6) skipClick.current = true;
+    if (!cancelled && pull >= PULL_TRIGGER) toggle();
+  };
+  const activate = () => {
+    if (skipClick.current) { skipClick.current = false; return; }
+    tug();
+    toggle();
+  };
+
+  return (
+    <div className="idc-slot" ref={slot} style={{ '--c': c.color, '--d': `${i * -1.7}s`, '--drop': `${[0.25, 0, 0.5][i] ?? i * 0.2}s` }}>
+      <div className="idc-ring" aria-hidden="true" />
+      <div className="idc-lanyard" aria-hidden="true"><span>{c.lanyard.repeat(3)}</span></div>
+      <div className="idc-clip" aria-hidden="true" />
+
+      <div
+        className={`idc-card${open ? ' open' : ''}${used ? ' used' : ''}`}
+        role="button"
+        tabIndex={0}
+        aria-pressed={open}
+        aria-label={open ? `${c.org} tech stack: ${c.stack.join(', ')}. ${c.notes.join('. ')}. Press to close.` : `${c.org}, ${c.role}, ${c.period}. Press to scan the tech stack.`}
+        onClick={activate}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); skipClick.current = false; activate(); } }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={() => endDrag(false)}
+        onPointerCancel={() => endDrag(true)}
+      >
+        {/* FRONT */}
+        <div className="idc-face idc-front" aria-hidden="true">
+          <div className="idc-band">
+            <div className="idc-org">{c.org}</div>
+            <div className="idc-sub">{c.sub}</div>
+          </div>
+          <div className="idc-avatar">{initials}</div>
+          <div className="idc-name">{name}</div>
+          <div className="idc-role">{c.role}</div>
+          <div className="idc-period">{c.period}</div>
+          <div className="idc-divider" />
+          <div className="idc-label">ACCESS</div>
+          <div className="idc-access">{c.stack.slice(0, 4).join(' · ').toLowerCase()}</div>
+          <div className="idc-stamp">{c.stamp}</div>
+          <Barcode seed={c.key + name} />
+          <div className="idc-foot">{c.footer}</div>
+          <div className="idc-hint">pull or click to scan ↓</div>
+        </div>
+
+        {/* SCANNED SIDE: the stack */}
+        <div className="idc-face idc-scanned" aria-hidden="true">
+          <div className="idc-back-body">
+            <div className="idc-back-title">{c.org}</div>
+            <div className="idc-label">TECH STACK</div>
+            <div className="idc-chips">
+              {c.stack.map((s, n) => <span key={s} className="idc-chip" style={{ '--n': n }}>{s}</span>)}
+            </div>
+            <div className="idc-label" style={{ marginTop: 16 }}>NOTES</div>
+            <ul className="idc-notes">
+              {c.notes.map((n) => <li key={n}>{n}</li>)}
+            </ul>
+          </div>
+          <div className="idc-granted">ACCESS GRANTED</div>
+          <div className="idc-hint">click to close ↑</div>
+        </div>
+
+        <div className="idc-beam" key={String(open)} aria-hidden="true" />
+      </div>
+    </div>
+  );
+}
+
 export default function IdCards({ profile }) {
-  const [flipped, setFlipped] = useState({});
+  const [hung, setHung] = useState(false);
+  const board = useRef(null);
   const name = (profile && profile.name) || 'Sabyasachi Das Biswas';
   const parts = name.split(' ');
   const initials = (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
 
-  const toggle = (k) => setFlipped((f) => ({ ...f, [k]: !f[k] }));
+  // Drop the badges from the rail the first time the board is on screen.
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) { setHung(true); return; }
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { setHung(true); io.disconnect(); }
+    }, { threshold: 0.2 });
+    io.observe(board.current);
+    return () => io.disconnect();
+  }, []);
 
   return (
     <section id="idcards">
@@ -84,72 +206,14 @@ export default function IdCards({ profile }) {
             My <span style={{ color: 'var(--primary)' }}>ID Cards</span>
           </h2>
           <p className="section-subtitle">
-            College, research and industry, one badge each. Click a card to flip it and see the stack behind it.
+            College, research and industry, one badge each. Pull a badge down (or click it) to scan the stack behind it.
           </p>
         </div>
 
-        <div className="idc-board">
+        <div className={`idc-board${hung ? ' hung' : ''}`} ref={board}>
           <div className="idc-rail" aria-hidden="true" />
-
           <div className="idc-row">
-            {CARDS.map((c, i) => {
-              const on = !!flipped[c.key];
-              return (
-                <div className="idc-slot" key={c.key} style={{ '--c': c.color, '--d': `${i * -1.7}s` }}>
-                  <div className="idc-ring" aria-hidden="true" />
-                  <div className="idc-lanyard" aria-hidden="true"><span>{c.lanyard.repeat(3)}</span></div>
-                  <div className="idc-clip" aria-hidden="true" />
-
-                  <div
-                    className={`idc-card${on ? ' flipped' : ''}`}
-                    role="button"
-                    tabIndex={0}
-                    aria-pressed={on}
-                    aria-label={`${c.org} ID card. Press to ${on ? 'see the front' : 'see the tech stack'}.`}
-                    onClick={() => toggle(c.key)}
-                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(c.key); } }}
-                  >
-                    <div className="idc-inner">
-                      {/* FRONT */}
-                      <div className="idc-face idc-front">
-                        <div className="idc-band">
-                          <div className="idc-org">{c.org}</div>
-                          <div className="idc-sub">{c.sub}</div>
-                        </div>
-                        <div className="idc-avatar">{initials}</div>
-                        <div className="idc-name">{name}</div>
-                        <div className="idc-role">{c.role}</div>
-                        <div className="idc-period">{c.period}</div>
-                        <div className="idc-divider" />
-                        <div className="idc-label">ACCESS</div>
-                        <div className="idc-access">{c.stack.slice(0, 4).join(' · ').toLowerCase()}</div>
-                        <div className="idc-stamp">{c.stamp}</div>
-                        <Barcode seed={c.key + name} />
-                        <div className="idc-foot">{c.footer}</div>
-                        <div className="idc-hint">click to flip ↻</div>
-                      </div>
-
-                      {/* BACK: the stack */}
-                      <div className="idc-face idc-backface">
-                        <div className="idc-mag" />
-                        <div className="idc-back-body">
-                          <div className="idc-back-title">{c.org}</div>
-                          <div className="idc-label">TECH STACK</div>
-                          <div className="idc-chips">
-                            {c.stack.map((s) => <span key={s} className="idc-chip">{s}</span>)}
-                          </div>
-                          <div className="idc-label" style={{ marginTop: 16 }}>NOTES</div>
-                          <ul className="idc-notes">
-                            {c.notes.map((n) => <li key={n}>{n}</li>)}
-                          </ul>
-                        </div>
-                        <div className="idc-hint idc-hint-back">click to flip back ↻</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+            {CARDS.map((c, i) => <Badge key={c.key} c={c} i={i} name={name} initials={initials} />)}
           </div>
         </div>
       </div>

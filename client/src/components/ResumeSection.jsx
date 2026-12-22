@@ -1,5 +1,6 @@
 import React from 'react';
 import { Printer, Download } from 'lucide-react';
+import FaxPrinter from './FaxPrinter.jsx';
 
 export default function ResumeSection({ profile, education, experience, skillCategories }) {
   if (!profile) return null;
@@ -36,8 +37,9 @@ export default function ResumeSection({ profile, education, experience, skillCat
           </div>
         </div>
 
-        {/* Paper Viewport */}
-        <div className="card printable-area" style={{ maxWidth: '860px', margin: '0 auto', padding: '48px', background: '#ffffff', boxShadow: 'var(--shadow-card)' }}>
+        {/* The resume is printed out of the fax machine */}
+        <FaxPrinter>
+        <div className="printable-area fax-sheet">
           
           {/* Header */}
           <div style={{ textAlign: 'center', borderBottom: '2px solid var(--primary)', paddingBottom: '20px', marginBottom: '24px' }}>
@@ -153,6 +155,7 @@ export default function ResumeSection({ profile, education, experience, skillCat
           </div>
 
         </div>
+        </FaxPrinter>
 
       </div>
     </section>

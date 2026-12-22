@@ -8,7 +8,7 @@ const TOUR = [
   { id: 'skills',     msg: "Now you're in Skills 🛠️ the tools Sabyasachi works with." },
   { id: 'coreshelf',  msg: 'Core knowledge 📚 click a book to open that subject.' },
   { id: 'experience', msg: 'This is Experience 💼 internships and research work.' },
-  { id: 'idcards',    msg: 'ID badges 🪪 click a card to flip it and see the stack.' },
+  { id: 'idcards',    msg: 'ID badges 🪪 pull a card down to scan its stack.' },
   { id: 'projects',   msg: "Now it's the Projects part 🚀 pick one to preview it." },
   { id: 'github',     msg: 'GitHub Streak 🔥 how consistently he codes.' },
   { id: 'resume',     msg: 'Resume 📄 take a look, or download it.' },
