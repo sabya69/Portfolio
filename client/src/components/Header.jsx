@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Terminal, Menu, X } from 'lucide-react';
+import { Terminal, Menu, X, Image } from 'lucide-react';
+import Gallery from './Gallery.jsx';
 
 export default function Header({ onOpenTerminal }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeId, setActiveId] = useState('');
+  const [galleryOpen, setGalleryOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -87,6 +89,9 @@ export default function Header({ onOpenTerminal }) {
 
         {/* Header Action Buttons - Desktop */}
         <div className="desktop-actions">
+          <button type="button" onClick={() => setGalleryOpen(true)} className="btn-secondary" style={{ padding: '8px 14px', fontSize: '0.88rem' }}>
+            <Image size={15} color="var(--primary)" /> Gallery
+          </button>
           <button
             onClick={onOpenTerminal}
             className="btn-secondary"
@@ -137,6 +142,9 @@ export default function Header({ onOpenTerminal }) {
         ))}
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', paddingTop: '10px' }}>
+          <button type="button" onClick={() => { setMobileMenuOpen(false); setGalleryOpen(true); }} className="btn-secondary" style={{ width: '100%', justifyContent: 'center' }}>
+            <Image size={16} color="var(--primary)" /> Gallery
+          </button>
           <button
             onClick={() => {
               setMobileMenuOpen(false);
@@ -158,6 +166,7 @@ export default function Header({ onOpenTerminal }) {
           </a>
         </div>
       </div>
+      {galleryOpen && <Gallery onClose={() => setGalleryOpen(false)} />}
     </header>
   );
 }

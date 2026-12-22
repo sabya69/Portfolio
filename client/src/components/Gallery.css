@@ -1,0 +1,25 @@
+.modal-overlay.gl-overlay{z-index:1100}
+.gl-box{width:min(960px,100%);max-height:88vh;overflow-y:auto;padding:22px;border-radius:20px;background:#fff}
+.gl-head{display:flex;align-items:center;gap:12px}
+.gl-head h2{margin-right:auto;color:var(--text-heading)}
+.gl-head .btn-secondary{width:auto;padding:8px 14px}
+.gl-x{border:0;background:none;cursor:pointer;color:var(--text-heading)}
+.gl-form{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
+.gl-msg{min-height:1.6em;margin:8px 0;font-size:.85rem}
+.gl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.gl-grid figure{position:relative;font-size:.82rem}
+.gl-grid figure > button:first-child{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.gl-grid img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}
+.gl-del{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:50%;background:#fff;color:#c0392b;cursor:pointer}
+.gl-big{position:fixed;inset:0;z-index:1;display:grid;place-items:center;padding:24px;border:0;background:rgba(10,14,26,.92);cursor:zoom-out}
+.gl-big img{max-width:100%;max-height:92vh}
+
+/* make room in the header for the Gallery button */
+.site-header > .container{max-width:1320px}
+.site-header a,.site-header button{white-space:nowrap}
+@media (max-width:1340px){ .site-header .desktop-nav{gap:16px} .site-header .desktop-actions .btn-secondary{padding:8px 10px!important} }
+@media (max-width:1180px){
+  .site-header .desktop-nav,.site-header .desktop-actions{display:none!important}
+  .site-header .mobile-toggle{display:flex!important}
+  .site-header .mobile-nav-menu.open{display:flex!important}
+}
