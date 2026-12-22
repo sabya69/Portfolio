@@ -13,6 +13,7 @@ import Footer from './components/Footer.jsx';
 import TerminalDrawer from './components/TerminalDrawer.jsx';
 import ChatWidget from './components/ChatWidget.jsx';
 import Mascot from './components/Mascot.jsx';
+import PressConference from './components/PressConference.jsx';
 
 import {
   fallbackProfile,
@@ -121,6 +122,9 @@ export default function App() {
 
       {/* Footer */}
       <Footer profile={profile} />
+
+      {/* Live press conference after the footer */}
+      <PressConference />
 
       {/* Static chat widget */}
       <ChatWidget profile={profile} projects={projects} skillCategories={skillCategories} experience={experience} education={education} />
