@@ -14,9 +14,6 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 app.use(cors());
-if (process.env.VERCEL) app.set('trust proxy', 1);
-// mounted before the JSON parser and API limiter: it has its own size and rate limits
-app.use('/api/gallery', require('./gallery'));
 app.use(express.json());
 
 // Persistent Local File Log for Sent Emails (ensures 1 message per email even if MongoDB is offline)
