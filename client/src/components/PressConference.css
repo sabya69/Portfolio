@@ -1,16 +1,32 @@
-.press{background:#f2f6fc;padding-bottom:28px}
-.press-stage{position:relative;max-width:1280px;margin:0 auto}
-.press-stage>video,.press-stage>img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.press{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;height:calc(100vh - var(--header,0px));height:calc(100dvh - var(--header,0px))}
+/* Soft copy of the scene fills any space left around it */
+.press::before{content:"";position:absolute;inset:-30px;background:url(/assets/press/seated.jpg) center/cover;filter:blur(24px)}
+.press-stage{container-type:inline-size;position:relative;width:min(100%,calc((100vh - var(--header,0px)) * 16 / 9))}
+.press-stage>.press-walk{position:absolute;top:0;left:0}
+.press-stage>video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
 .press-talk p{position:absolute;margin:0;max-width:28%;background:#fff;color:#111a33;border:2px solid #111a33;border-radius:18px;padding:12px 16px;font-size:clamp(.8rem,1.3vw,1.02rem);line-height:1.45;animation:press-pop .25s ease-out}
 .press-talk b{display:block;color:var(--primary-hover);font-size:.85em}
-.press-q{left:3%;bottom:30%;border-bottom-left-radius:2px!important}
-.press-a{right:3%;top:20%;border-top-left-radius:2px!important}
-.press-controls{display:flex;justify-content:center;padding:16px}
+.press-q{bottom:30%}
+.press-a{top:20%}
+.press-talk .from-l{left:3%}
+.press-talk .from-r{right:3%}
+.press-q.from-l{border-bottom-left-radius:2px}
+.press-q.from-r{border-bottom-right-radius:2px}
+.press-a.from-l{border-top-left-radius:2px}
+.press-a.from-r{border-top-right-radius:2px}
+/* Sits exactly over the badge drawn into the video (measured on a 1280x720 frame) */
+.press-live{position:absolute;z-index:1;left:3.9%;top:3.9cqw;width:31%;height:2.65cqw;box-sizing:border-box;display:flex;align-items:center;gap:.7cqw;padding:0 .9cqw;background:#fff;border:.15cqw solid #111a33;border-radius:.6cqw;color:#111a33;font:700 1.15cqw/1 ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}
+.press-live i{width:.9cqw;height:.9cqw;border-radius:50%;background:#ff6a3d;animation:press-blink 1.2s steps(2,start) infinite}
+.press-live time{margin-left:auto;color:#c2451f}
+@keyframes press-blink{to{visibility:hidden}}
 .press-on .mc{visibility:hidden}
 @keyframes press-pop{from{opacity:0;transform:scale(.92)}}
 @media (max-width:700px){
+  .press{height:auto;flex-direction:column;padding:24px 0}
+  .press-stage{width:100%;background:#f2f6fc}
   .press-talk{display:flex;flex-direction:column;gap:10px;padding:12px;min-height:190px}
   .press-talk p{position:static;max-width:88%;font-size:.9rem}
-  .press-a{align-self:flex-end}
+  .press-talk .from-l{align-self:flex-start}
+  .press-talk .from-r{align-self:flex-end}
 }
-@media (prefers-reduced-motion:reduce){.press-talk p{animation:none}}
+@media (prefers-reduced-motion:reduce){.press-talk p,.press-live i{animation:none}}
