@@ -103,7 +103,7 @@ function BrowserStage({ project, color }) {
         </div>
 
         {showArch ? (
-          <ArchitectureDiagram data={arch} image={images[0]?.url} title={project.title} />
+          <ArchitectureDiagram data={arch} />
         ) : (
         <div className="pe-screen">
           {images.length === 0 && <div className="pe-empty">No preview available</div>}
