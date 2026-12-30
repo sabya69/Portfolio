@@ -1,9 +1,29 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Github, Linkedin, Mail, Instagram, ArrowRight, FileText, Terminal, MapPin, GraduationCap, Briefcase, Coffee } from 'lucide-react';
 import { Note, Icon } from './Doodle.jsx';
 import './Hero.css';
 
+// Every picture in src/assets/hero/ joins the rotation, whatever its file name
+const EXTRA = Object.values(import.meta.glob('../assets/hero/*.{png,webp,jpg,jpeg,PNG,JPG,JPEG}', { eager: true, query: '?url', import: 'default' }));
+const PHOTOS = ['/assets/sabya.webp', ...EXTRA];
+const KEY = 'hero-photo';
+
+// the picture after the one shown on the last visit
+function nextPhoto() {
+  try {
+    const last = Number(localStorage.getItem(KEY) ?? -1);
+    return (last + 1) % PHOTOS.length;
+  } catch (_) {
+    return Math.floor(Math.random() * PHOTOS.length);
+  }
+}
+
 export default function Hero({ profile, onOpenTerminal }) {
+  const [photo] = useState(nextPhoto);
+  useEffect(() => {
+    try { localStorage.setItem(KEY, photo); } catch (_) { /* storage blocked */ }
+  }, [photo]);
+
   if (!profile) return null;
   const [first, ...rest] = profile.name.split(' ');
   const links = [
@@ -41,7 +61,7 @@ export default function Hero({ profile, onOpenTerminal }) {
         <div className="hr-side">
           <div className="hr-card">
             <div className="hr-big" aria-hidden="true">SABYA</div>
-            <img src="/assets/sabya.webp" alt="Illustration of Sabyasachi taking a mirror selfie" />
+            <img src={PHOTOS[photo]} alt="Illustration of Sabyasachi" />
             <span className="hr-now"><i /> Currently ML Intern at Smart Eye</span>
           </div>
           <p className="hr-focus"><b>Current focus:</b> {['Computer Vision', 'Edge AI', 'Full-Stack', 'YOLOv8'].map((t) => <span key={t}>{t}</span>)}</p>
