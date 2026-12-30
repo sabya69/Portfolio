@@ -1,0 +1,28 @@
+.ar-tabs { display: flex; gap: 2px; background: #e8edf7; border-radius: 99px; padding: 3px; }
+.ar-tabs button { border: 0; background: none; border-radius: 99px; padding: 5px 12px; font: 600 .76rem inherit; font-family: inherit; color: var(--text-body); cursor: pointer; white-space: nowrap; }
+.ar-tabs button.on { background: #14203a; color: #fff; }
+
+.ar-canvas { container-type: inline-size; display: flex; flex-direction: column; justify-content: center; gap: 28px; min-height: 320px; padding: 20px 12px; background: #fff; }
+.ar-thumb { align-self: flex-end; width: 118px; height: 92px; object-fit: cover; border-radius: 10px; box-shadow: 0 8px 20px rgba(24,33,53,.16); }
+.ar-flow { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; }
+.ar-node { flex: 0 0 auto; text-align: center; padding: 8px 7px; font-size: .72rem; font-weight: 600; line-height: 1.35; color: var(--text-heading); border: 1.5px solid var(--t); background: color-mix(in srgb, var(--t) 8%, #fff); border-radius: 8px; }
+.ar-link { flex: 1 1 0; min-width: 46px; position: relative; text-align: center; font-size: .6rem; line-height: 1.25; color: var(--text-dim); align-self: stretch; }
+.ar-link::before { content: ''; position: absolute; left: 0; right: 2px; top: 50%; border-top: 1.5px solid #94a3b8; }
+.ar-link::after { content: ''; position: absolute; right: 1px; top: 50%; margin-top: -3.25px; border: 4px solid transparent; border-left-color: #94a3b8; border-right: 0; }
+.ar-link span { position: absolute; left: 2px; right: 6px; bottom: calc(50% + 5px); }
+
+/* narrow panel: stack the flow top to bottom */
+@container (max-width: 450px) {
+  .ar-flow { flex-direction: column; }
+  .ar-link { flex: 0 0 34px; width: 100%; }
+  .ar-link::before { left: 50%; right: auto; top: 0; bottom: 2px; border-top: 0; border-left: 1.5px solid #94a3b8; }
+  .ar-link::after { left: 50%; right: auto; top: auto; bottom: 1px; margin: 0 0 0 -3.25px; border: 4px solid transparent; border-top-color: #94a3b8; border-bottom: 0; }
+  .ar-link span { left: calc(50% + 10px); right: 0; top: 9px; bottom: auto; text-align: left; }
+}
+
+.ar-metrics { margin-top: 18px; }
+.ar-metrics h4 { margin: 0 0 8px; font-size: .84rem; color: var(--text-body); }
+.ar-metrics > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+.ar-metrics p { display: flex; align-items: center; gap: 10px; margin: 0; padding: 12px; background: #fff; border: 1px solid #e2eaf4; border-radius: 10px; font-size: .72rem; color: var(--text-dim); }
+.ar-metrics svg { flex-shrink: 0; color: var(--c); }
+.ar-metrics b { display: block; font-size: .92rem; color: var(--text-heading); }

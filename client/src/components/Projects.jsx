@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Github, ExternalLink, Search, Maximize2, ChevronLeft, ChevronRight, ArrowUpRight } from 'lucide-react';
 import ProjectShowcaseModal from './ProjectShowcaseModal.jsx';
 import { Note, Icon } from './Doodle.jsx';
+import { ARCHITECTURE, ArchitectureDiagram, EngineeringMetrics } from './Architecture.jsx';
 
 const CATEGORY_COLORS = {
   'Full Stack / Web': '#5271ff',
@@ -30,22 +31,14 @@ const BY_CATEGORY = {
   'Systems & Data': ['Under the hood ⚙️', 'Data, organised', 'Built to scale up', 'db', 'gear'],
 };
 
-// The path data takes through each project
-const FLOWS = {
-  'proj-6': ['Start URL', 'Crawler threads', 'MongoDB', 'Flask report'],
-  'proj-2': ['Camera', 'OpenCV', 'YOLOv8 on Pi', 'Drone alert'],
-  'proj-1': ['Webcam', 'MediaPipe', 'Smoothing', 'PyAutoGUI'],
-  'proj-3': ['Browser', 'Socket.io', 'Express', 'MongoDB'],
-  'proj-4': ['Dashboard', 'REST API', 'Role check', 'MongoDB'],
-  'proj-5': ['HTML, CSS, JS', 'Vercel', 'Visitors'],
-  'proj-7': ['Webcam', 'YOLOv8 + OpenCV', 'Node.js', 'React alerts'],
-};
-
 /* Browser-window style preview with crossfading screenshots + 3D tilt */
 function BrowserStage({ project, color }) {
   const images = project.images || [];
   const [idx, setIdx] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [view, setView] = useState('demo');
+  const arch = ARCHITECTURE[project.id];
+  const showArch = view === 'arch' && !!arch;
   const frameRef = useRef(null);
 
   useEffect(() => { setIdx(0); }, [project.id]);
@@ -58,7 +51,7 @@ function BrowserStage({ project, color }) {
 
   const onMove = (e) => {
     const el = frameRef.current;
-    if (!el) return;
+    if (!el || showArch) return;
     const r = el.getBoundingClientRect();
     const px = (e.clientX - r.left) / r.width - 0.5;
     const py = (e.clientY - r.top) / r.height - 0.5;
@@ -73,12 +66,25 @@ function BrowserStage({ project, color }) {
   const address = project.live ? hostOf(project.live) : project.github ? project.github.replace('https://', '') : 'project preview';
 
   return (
+    <>
+    <div className="pe-top">
+        {arch && (
+          <div className="ar-tabs">
+            <button type="button" className={showArch ? '' : 'on'} aria-pressed={!showArch} onClick={() => setView('demo')}>Visual demo</button>
+            <button type="button" className={showArch ? 'on' : ''} aria-pressed={showArch} onClick={() => { onLeave(); setView('arch'); }}>System architecture</button>
+          </div>
+        )}
+      <div className="pe-by">
+        <img src="/assets/sabya-avatar.png" alt="" />
+        <span>Built by<b>Sabyasachi Das Biswas</b></span>
+      </div>
+    </div>
     <div className="pe-stage-art" style={{ '--c': color }}>
       <span className="pe-blob pe-blob-a" />
       <span className="pe-blob pe-blob-b" />
 
       {/* floating tech badges */}
-      {project.techStack.slice(0, 3).map((t, i) => (
+      {!showArch && project.techStack.slice(0, 3).map((t, i) => (
         <span key={t} className={`pe-float pe-float-${i}`} style={{ color }}>{t}</span>
       ))}
 
@@ -96,6 +102,9 @@ function BrowserStage({ project, color }) {
           <div className="pe-url">{address}</div>
         </div>
 
+        {showArch ? (
+          <ArchitectureDiagram data={arch} image={images[0]?.url} title={project.title} />
+        ) : (
         <div className="pe-screen">
           {images.length === 0 && <div className="pe-empty">No preview available</div>}
           {images.map((img, i) => (
@@ -112,9 +121,12 @@ function BrowserStage({ project, color }) {
             </>
           )}
         </div>
+        )}
       </div>
 
-      {images.length > 0 && (
+      {showArch && <EngineeringMetrics data={arch} />}
+
+      {!showArch && images.length > 0 && (
         <div className="pe-caption">
           <div className="pe-dots">
             {images.map((_, i) => (
@@ -131,6 +143,7 @@ function BrowserStage({ project, color }) {
         </div>
       )}
     </div>
+    </>
   );
 }
 
@@ -177,14 +190,10 @@ export default function Projects({ projects }) {
 
         .pe-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
         .pe-chips em { font-style: normal; font-size: .68rem; font-weight: 600; padding: 1px 8px; border-radius: 99px; background: var(--primary-light); color: var(--text-body); }
-        .pe-by { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-bottom: 14px; font-size: .72rem; line-height: 1.3; }
+        .pe-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+        .pe-by { margin-left: auto; display: flex; justify-content: flex-end; align-items: center; gap: 10px; font-size: .72rem; line-height: 1.3; }
         .pe-by img { width: 38px; height: 38px; border-radius: 50%; }
         .pe-by b { display: block; font-size: .84rem; color: var(--text-heading); }
-        .pe-flow { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 18px; }
-        .pe-flow li { display: flex; align-items: center; gap: 8px; font: 600 .76rem var(--font-mono); color: var(--text-heading); }
-        .pe-flow li { padding: 7px 12px; background: #fff; border: 1.5px solid var(--c); border-radius: 10px; position: relative; }
-        .pe-flow li + li { margin-left: 18px; }
-        .pe-flow li + li::before { content: '→'; position: absolute; right: calc(100% + 7px); color: var(--c); }
         .pe-panel { background: linear-gradient(180deg, #fbfcff, #f3f6ff); border: 1px solid #e2eaf4; border-radius: 24px; padding: 26px; box-shadow: 0 24px 60px rgba(82,113,255,.08); animation: peIn .45s cubic-bezier(.2,.8,.2,1); }
         @keyframes peIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
@@ -203,7 +212,7 @@ export default function Projects({ projects }) {
         .pe-frame { position: relative; z-index: 2; background: #fff; border-radius: 14px; border: 1px solid #dfe7f6; box-shadow: 0 30px 60px rgba(24,33,53,.16), 0 6px 14px rgba(24,33,53,.06); overflow: hidden; transition: transform .25s ease-out; will-change: transform; }
         .pe-frame-bar { display: flex; align-items: center; gap: 7px; padding: 10px 14px; background: #f3f6fc; border-bottom: 1px solid #e4ebf7; }
         .pe-frame-bar > span { width: 10px; height: 10px; border-radius: 50%; }
-        .pe-url { margin-left: 10px; flex: 1; background: #fff; border: 1px solid #e4ebf7; border-radius: 8px; padding: 3px 12px; font-size: .74rem; color: var(--text-dim); font-family: var(--font-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .pe-url { min-width: 0; margin-left: 10px; flex: 1; background: #fff; border: 1px solid #e4ebf7; border-radius: 8px; padding: 3px 12px; font-size: .74rem; color: var(--text-dim); font-family: var(--font-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .pe-screen { position: relative; aspect-ratio: 16 / 10; background: #eef2fb; overflow: hidden; }
         .pe-slide { position: absolute; inset: 0; transition: opacity .7s ease; }
         .pe-slide-bg { position: absolute; inset: -20px; width: calc(100% + 40px); height: calc(100% + 40px); object-fit: cover; filter: blur(22px) saturate(1.2); opacity: .55; }
@@ -325,10 +334,6 @@ export default function Projects({ projects }) {
 
             {/* Project stage */}
             <div key={active.id} className="pe-panel" style={{ '--c': color }}>
-              <div className="pe-by">
-                <img src="/assets/sabya-avatar.png" alt="" />
-                <span>Built by<b>Sabyasachi Das Biswas</b></span>
-              </div>
               <BrowserStage project={active} color={color} />
 
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', margin: '24px 0 10px' }}>
@@ -342,12 +347,6 @@ export default function Projects({ projects }) {
               <h3 style={{ fontSize: 'clamp(1.35rem, 3vw, 1.8rem)', fontWeight: 800, color: 'var(--text-heading)', letterSpacing: '-0.02em', marginBottom: 16 }}>
                 {active.title}
               </h3>
-
-              {FLOWS[active.id] && (
-                <ol className="pe-flow" aria-label="How it works">
-                  {FLOWS[active.id].map((step) => <li key={step}>{step}</li>)}
-                </ol>
-              )}
 
               <ul className="pe-hl">
                 {active.highlights.map((h, i) => <li key={i}>{h}</li>)}
